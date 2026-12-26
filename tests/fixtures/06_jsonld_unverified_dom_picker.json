@@ -1,0 +1,9 @@
+{
+  "name": "JSON-LD singleton Product with unmapped HTML DOM size selector must be skipped",
+  "expected_outcome": "skipped",
+  "expected_skip_reason": "unverified_variant_completeness",
+  "url": "https://www.trailshoe.example/item/runner-x",
+  "final_url": "https://www.trailshoe.example/item/runner-x",
+  "http_status": 200,
+  "html": "<!doctype html><html lang=\"en-US\"><head><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Product\",\"name\":\"Trail Runner X\",\"sku\":\"TRX-10\",\"offers\":{\"@type\":\"Offer\",\"price\":\"140.00\",\"priceCurrency\":\"USD\",\"availability\":\"https://schema.org/InStock\"}}</script></head><body><select name=\"size\"><option value=\"8\">8</option><option value=\"9\">9</option><option value=\"10\">10</option><option value=\"11\">11</option></select></body></html>"
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Disputed V6 option kind: ambiguous merchant option name must be skipped, never silently defaulted to other",
+  "expected_outcome": "skipped",
+  "expected_skip_reason": "unmappable_option_kind",
+  "url": "https://www.mysterygoods.example/products/sampler-pack",
+  "final_url": "https://www.mysterygoods.example/products/sampler-pack",
+  "http_status": 200,
+  "shopify_js_url": "https://www.mysterygoods.example/products/sampler-pack.js",
+  "html": "<!doctype html><html lang=\"en-US\"><head><script>Shopify.country = \"US\"; Shopify.currency = {\"active\":\"USD\"};</script><script>var meta = {\"product\":{\"id\":9007,\"variants\":[{\"id\":701},{\"id\":702}]}};</script></head><body><main class=\"shopify-section\"></main></body></html>",
+  "shopify_js": {
+    "id": 9007,
+    "title": "Mystery Sampler Pack",
+    "vendor": "MysteryGoods",
+    "options": [{"name": "Mystery Selection", "position": 1, "values": ["Alpha", "Beta"]}],
+    "images": ["https://cdn.shopify.com/s/files/1/0007/pack.jpg"],
+    "variants": [
+      {"id": 701, "option1": "Alpha", "options": ["Alpha"], "price": 2900, "available": true},
+      {"id": 702, "option1": "Beta", "options": ["Beta"], "price": 2900, "available": false}
+    ]
+  }
+}

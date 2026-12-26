@@ -1,0 +1,2019 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dalet Product Search · Verified US Product Discovery</title>
+  <style>
+    :root {
+      --bg: #f8f9fb;
+      --surface: #ffffff;
+      --surface-subtle: #f3f4f6;
+      --surface-muted: #f9fafb;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --text: #111827;
+      --text-secondary: #4b5563;
+      --muted: #6b7280;
+      --accent: #111827;
+      --accent-hover: #374151;
+      --green-bg: #ecfdf5;
+      --green-fg: #047857;
+      --green-bd: #a7f3d0;
+      --amber-bg: #fffbeb;
+      --amber-fg: #92400e;
+      --amber-bd: #fde68a;
+      --rose-bg: #fff1f2;
+      --rose-fg: #be123c;
+      --rose-bd: #fecdd3;
+      --link: #2563eb;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+    .brand .sub {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .tabs {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      padding: 3px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+    .top-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+    }
+    .top-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .top-links a:hover { color: var(--text); text-decoration: underline; }
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .status-indicator.ready { color: var(--green-fg); }
+    .status-indicator.warn { color: var(--amber-fg); }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    main { padding: 24px 0 72px; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .panel.drag-over {
+      border-color: var(--accent);
+      background: var(--surface-muted);
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      font-size: 14px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+    .panel-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .byok-grid {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.4fr) minmax(130px, 0.7fr) minmax(160px, 0.9fr) minmax(220px, 1.4fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 900px) {
+      .byok-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .byok-grid { grid-template-columns: 1fr; }
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .field input, .field select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      width: 100%;
+    }
+    .field input:focus, .field select:focus {
+      border-color: #9ca3af;
+      box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.06);
+    }
+    .key-wrap {
+      display: flex;
+      gap: 6px;
+    }
+    .key-wrap input { flex: 1; min-width: 0; }
+    .search-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 14px;
+      outline: none;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .search-input:focus {
+      border-color: #9ca3af;
+      box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.06);
+    }
+    .limit-select {
+      padding: 10px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 13px;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-ghost:hover { background: var(--surface-subtle); color: var(--text); }
+    .examples-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .examples-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--border-strong); color: var(--text); }
+    .photo-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 8px 10px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .photo-preview-row img {
+      width: 36px;
+      height: 36px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .photo-clear-btn {
+      margin-left: auto;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+    .photo-clear-btn:hover { color: var(--text); }
+    .photo-hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .advanced-panel {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .advanced-panel label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .advanced-panel input[type="number"] {
+      width: 64px;
+      padding: 5px 7px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .security-note {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .cold-start-note {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-bd);
+      font-size: 12px;
+      color: var(--amber-fg);
+    }
+    .recorded-bar, .fixture-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .run-chip, .fixture-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .run-chip:hover, .fixture-chip:hover { border-color: var(--border-strong); color: var(--text); }
+    .run-chip.active, .fixture-chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .tag-accept { color: var(--green-fg); font-weight: 600; }
+    .tag-skip { color: var(--amber-fg); font-weight: 600; }
+    .fixture-chip.active .tag-accept, .fixture-chip.active .tag-skip { color: #e5e7eb; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 720px) {
+      .summary-grid { grid-template-columns: 1fr; }
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .stat-label { font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
+    .stat-value { font-size: 20px; font-weight: 650; letter-spacing: -0.02em; color: var(--text); }
+    .stat-value.ok { color: var(--green-fg); }
+    .stat-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .callout-info {
+      background: var(--amber-bg);
+      color: var(--amber-fg);
+      border: 1px solid var(--amber-bd);
+      border-radius: 9px;
+      padding: 11px 14px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .alert-error {
+      background: var(--rose-bg);
+      color: var(--rose-fg);
+      border: 1px solid var(--rose-bd);
+      border-radius: 9px;
+      padding: 11px 14px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .progress-banner {
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .progress-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .progress-left { display: flex; align-items: center; gap: 10px; }
+    .progress-stages {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .stage-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+    .stage-pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .stage-pill.done {
+      background: var(--green-bg);
+      color: var(--green-fg);
+      border-color: var(--green-bd);
+    }
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--border-strong);
+      border-top-color: var(--text);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 24px 0 12px;
+      flex-wrap: wrap;
+    }
+    .section-header h2 { margin: 0; font-size: 15px; font-weight: 600; }
+    .section-header .hint { font-size: 12px; color: var(--muted); }
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
+    @media (max-width: 860px) {
+      .products-grid { grid-template-columns: 1fr; }
+    }
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+    }
+    .product-head {
+      display: flex;
+      gap: 16px;
+      padding: 18px 20px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .thumb-wrap {
+      width: 84px;
+      height: 104px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .product-meta { flex: 1; min-width: 0; }
+    .product-title { font-size: 16px; font-weight: 600; margin: 0 0 4px; color: var(--text); }
+    .product-merchant { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+    .product-merchant a { color: var(--text-secondary); text-decoration: none; border-bottom: 1px solid var(--border-strong); }
+    .product-merchant a:hover { color: var(--text); border-color: var(--text); }
+    .price-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .price-main { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+    .schema-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--green-bg);
+      color: var(--green-fg);
+      border: 1px solid var(--green-bd);
+    }
+    .product-submeta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .product-body {
+      padding: 16px 20px 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .match-reason {
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+    }
+    .match-reason strong { color: var(--text); font-weight: 600; }
+    .variant-table-wrap { border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      background: var(--surface-muted);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr.sold-out-row { background: var(--surface-muted); color: var(--muted); }
+    .stock-in { font-size: 12px; font-weight: 500; color: var(--green-fg); }
+    .stock-out { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .compare-price { text-decoration: line-through; color: var(--muted); margin-left: 5px; font-size: 11px; }
+    .show-more-btn {
+      width: 100%;
+      border: none;
+      border-top: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .show-more-btn:hover { background: var(--surface-subtle); color: var(--text); }
+    details.drawer { margin-top: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-muted); }
+    details.drawer summary { padding: 9px 12px; cursor: pointer; font-size: 12px; font-weight: 500; color: var(--text-secondary); user-select: none; }
+    .drawer-content { padding: 14px; border-top: 1px solid var(--border); background: var(--surface); border-radius: 0 0 8px 8px; font-size: 12px; }
+    .tech-kv {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 10px;
+      background: var(--surface-muted);
+      border-radius: 7px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .evidence-list {
+      display: grid;
+      gap: 4px;
+      margin-bottom: 12px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .evidence-item {
+      padding: 4px 8px;
+      background: var(--surface-muted);
+      border-radius: 5px;
+      overflow-wrap: anywhere;
+    }
+    pre.json-box {
+      margin: 6px 0 0;
+      padding: 12px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      max-height: 300px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .group-stack { display: grid; gap: 10px; }
+    details.reason-group { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    details.reason-group summary {
+      list-style: none;
+      padding: 14px 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      user-select: none;
+    }
+    details.reason-group summary::-webkit-details-marker { display: none; }
+    details.reason-group summary:hover { background: var(--surface-muted); }
+    .group-title-row { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+    .group-title { font-size: 14px; font-weight: 600; color: var(--text); }
+    .count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+    .group-desc { font-size: 13px; color: var(--muted); }
+    .group-items { border-top: 1px solid var(--border); padding: 4px 18px 10px; }
+    .skip-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+    .skip-row:last-child { border-bottom: none; }
+    .skip-link { color: var(--text); font-weight: 500; text-decoration: none; }
+    .skip-link:hover { color: var(--link); text-decoration: underline; }
+    .raw-error-body {
+      margin-top: 6px;
+      padding: 8px 10px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      max-width: 560px;
+      overflow-wrap: anywhere;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 32px 20px;
+      color: var(--muted);
+      font-size: 14px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container topbar">
+      <div class="brand">
+        <h1>Dalet Product Search</h1>
+        <span class="sub">Open-web US product discovery &amp; Alabaster V6 verifier</span>
+      </div>
+      <div id="local-tabs" class="tabs hidden">
+        <button class="tab-btn active" id="tab-live" type="button" onclick="switchTab('live')">Live Search</button>
+        <button class="tab-btn" id="tab-fixtures" type="button" onclick="switchTab('fixtures')">Offline Fixtures</button>
+      </div>
+      <div class="top-links">
+        <a href="https://github.com/allenge007/dalet-labs-product-search" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
+        <div id="backend-status" class="status-indicator"><span class="status-dot"></span> Recorded showcase</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="view-live">
+      <!-- LIVE SEARCH / BYOK PANEL -->
+      <section id="search-shell" class="panel" aria-label="Live Search"
+               ondragover="handlePhotoDragOver(event)"
+               ondragleave="handlePhotoDragLeave(event)"
+               ondrop="handlePhotoDrop(event)">
+        <div class="panel-head">
+          <div>
+            <div id="search-panel-title" class="panel-title">Live Search (Bring Your Own Key)</div>
+            <div id="search-panel-sub" class="panel-sub">Browse recorded US runs below with zero setup, or supply your own provider key to run a real-time search.</div>
+          </div>
+          <button type="button" class="btn-ghost" onclick="checkBackendHealth()">Check backend</button>
+        </div>
+
+        <div id="byok-controls" class="byok-grid">
+          <div class="field">
+            <label for="api-base-input">Backend API URL</label>
+            <input id="api-base-input" type="url" placeholder="https://dalet-product-search-byok.onrender.com (or blank for same-origin)" autocomplete="off" oninput="handleBackendInputChanged()" />
+          </div>
+          <div class="field">
+            <label for="provider-select">Provider</label>
+            <select id="provider-select" onchange="handleProviderChanged()">
+              <option value="openai">OpenAI</option>
+              <option value="gemini">Gemini</option>
+              <option value="anthropic">Anthropic</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="model-select">Model</label>
+            <select id="model-select" onchange="handleModelChanged()"></select>
+          </div>
+          <div class="field">
+            <label for="api-key-input">Provider API Key (Memory-only)</label>
+            <div class="key-wrap">
+              <input id="api-key-input" type="password" placeholder="sk-... / AIza... / sk-ant-..." autocomplete="off" spellcheck="false" oninput="handleKeyEdited()" />
+              <button type="button" class="btn-ghost" onclick="clearApiKey()">Clear Key</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="api-confirm-banner" class="callout-info hidden" style="margin-top:0;margin-bottom:12px;">
+          <div id="api-confirm-text" style="margin-bottom:8px;"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-primary" style="padding:6px 12px;font-size:12px;" onclick="confirmSuggestedBackend()">Trust &amp; use this backend</button>
+            <button type="button" class="btn-ghost" style="padding:6px 12px;font-size:12px;" onclick="dismissSuggestedBackend()">Dismiss</button>
+          </div>
+        </div>
+
+        <form id="search-form" class="search-row" onsubmit="handleLiveSearch(event)">
+          <input id="query-input" class="search-input" type="text" maxlength="400"
+                 placeholder="e.g. breathable linen shirt, cheaper is better"
+                 value="red clothes" />
+          <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handlePhotoPicked(event)" />
+          <button id="photo-btn" class="btn-ghost hidden" type="button" onclick="document.getElementById('photo-input').click()">Photo</button>
+          <select id="limit-select" class="limit-select" aria-label="Max results" onchange="handleLimitSelectChanged()">
+            <option value="5" selected>5 results</option>
+            <option value="3">3 results</option>
+            <option value="1">1 result</option>
+          </select>
+          <button id="search-btn" class="btn-primary" type="submit">Run Live Search</button>
+          <button id="adv-btn" class="btn-ghost hidden" type="button" onclick="toggleAdvanced()">Advanced</button>
+        </form>
+
+        <div id="photo-preview" class="photo-preview-row hidden">
+          <img id="photo-thumb" src="" alt="Reference photo preview" />
+          <div>
+            <div id="photo-name" style="font-weight:500;color:var(--text);">Reference photo attached</div>
+            <div style="font-size:11px;color:var(--muted);">Search by image description &amp; visual match (not reverse image search)</div>
+          </div>
+          <button type="button" class="photo-clear-btn" title="Remove photo" onclick="clearPhoto()">&times;</button>
+        </div>
+
+        <div id="local-examples-row" class="examples-row hidden">
+          <span class="examples-label">Try:</span>
+          <button type="button" class="chip" onclick="pickExample(&quot;red clothes&quot;)">red clothes</button>
+          <button type="button" class="chip" onclick="pickExample(&quot;cozy burgundy sweater for a winter dinner&quot;)">cozy burgundy sweater for a winter dinner</button>
+          <button type="button" class="chip" onclick="pickExample(&quot;breathable linen shirt under $120&quot;)">breathable linen shirt under $120</button>
+          <button type="button" class="chip" onclick="pickExample(&quot;minimalist waterproof commuter backpack&quot;)">minimalist waterproof commuter backpack</button>
+        </div>
+
+        <div id="local-photo-hint" class="photo-hint hidden">
+          Optional photo upload (JPG/PNG/WEBP &le; 4 MB, memory-only): Search by image description &amp; visual match (not reverse image search).
+        </div>
+
+        <div id="advanced-panel" class="advanced-panel hidden">
+          <label>Max results <input id="opt-results" type="number" min="1" max="10" value="5" oninput="handleOptResultsChanged()" onchange="handleOptResultsChanged()" /></label>
+          <label>Max candidates <input id="opt-candidates" type="number" min="5" max="40" value="30" /></label>
+          <label>Search rounds <input id="opt-rounds" type="number" min="1" max="3" value="3" /></label>
+          <label style="cursor:pointer;"><input id="opt-vision" type="checkbox" checked style="width:auto;" /> Visual image rerank</label>
+        </div>
+
+        <div id="cold-start-note" class="cold-start-note hidden">
+          <strong>Hosted backend notice:</strong> The default BYOK backend runs on Render Free tier — the first request after idle may take ~30–50s to wake up.
+        </div>
+
+        <div id="security-note" class="security-note">
+          <strong>Security &amp; BYOK notice:</strong> Only enter an API key when connected to a backend you trust. In this browser tab, your key stays strictly in memory (never written to <code>localStorage</code>, cookies, or URL query strings), is sent only via <code>X-Provider-Api-Key</code> with redirects blocked, and is cleared automatically if you change the backend origin. This repository's reference <code>--public-byok</code> backend does not log or persist visitor keys, though third-party backends cannot be verified from the browser.
+        </div>
+      </section>
+
+      <!-- RECORDED SHOWCASE SWITCHER -->
+      <section id="recorded-panel" class="panel" aria-label="Recorded Live Runs">
+        <div class="panel-head" style="margin-bottom:10px;">
+          <div>
+            <div class="panel-title">Recorded Live US Runs (No API Key Required)</div>
+            <div class="panel-sub">Real open-web US merchant captures verified against the untouched official Alabaster V6 validator.</div>
+          </div>
+        </div>
+        <div id="recorded-bar" class="recorded-bar"></div>
+      </section>
+
+      <div id="info-banner" class="callout-info hidden"></div>
+      <div id="error-banner" class="alert-error hidden"></div>
+      <div id="progress-banner" class="progress-banner hidden">
+        <div class="progress-top">
+          <div class="progress-left">
+            <span class="spinner"></span>
+            <span id="progress-text">Running live search…</span>
+          </div>
+          <span id="progress-time" style="font-size:12px;color:var(--muted);">0.0s</span>
+        </div>
+        <div id="progress-stages" class="progress-stages">
+          <span id="stage-intent" class="stage-pill">1. Intent</span>
+          <span id="stage-searching" class="stage-pill">2. Search stores</span>
+          <span id="stage-verifying" class="stage-pill">3. Verify variants</span>
+          <span id="stage-rerank" class="stage-pill">4. Visual &amp; semantic rank</span>
+        </div>
+      </div>
+
+      <div id="results-root"></div>
+    </section>
+
+    <!-- LOCAL-ONLY TAB 2: OFFLINE FIXTURES -->
+    <section id="view-fixtures" class="hidden">
+      <div class="panel">
+        <div class="panel-head" style="margin-bottom:12px;">
+          <div>
+            <div class="panel-title">Offline verification fixtures</div>
+            <div class="panel-sub">Deterministic snapshots testing variant completeness, US/USD rules, and schema validation.</div>
+          </div>
+          <span id="fixtures-summary-text" style="font-size:12px;font-weight:600;color:var(--green-fg);">Loading…</span>
+        </div>
+        <div id="fixture-chips" class="fixture-bar"></div>
+      </div>
+      <div id="fixture-detail"></div>
+    </section>
+  </main>
+
+<!-- __LOCAL_CSRF_SCRIPT__ -->
+<script>
+const FIRST_PARTY_API_BASE = "https://dalet-product-search-byok.onrender.com";
+const FIRST_PARTY_ORIGIN = new URL(FIRST_PARTY_API_BASE).origin;
+const STATIC_DEMO_HOSTS = new Set(["www.allenge.me", "allenge007.github.io"]);
+const COLD_START_TIMEOUT_MS = 90000;
+
+const PROVIDER_MODELS = {
+  openai: ["gpt-6-luna", "gpt-5.4-mini", "gpt-5.4-nano", "gpt-5-mini", "gpt-4o-mini", "gpt-4.1-mini"],
+  gemini: ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"],
+  anthropic: ["claude-sonnet-4-6", "claude-sonnet-4-5", "claude-haiku-4-5"],
+};
+
+// Held strictly in page memory — NEVER persisted to localStorage/sessionStorage.
+let sessionApiKey = "";
+let recordedRuns = [];
+let activeRunId = null;
+let cardCounter = 0;
+let activeSearch = null;
+let lastBackendOrigin = "";
+let pendingSuggestedBackend = null;
+let runtimeMode = "static";
+let localEnvReady = false;
+let localServerDefaultModel = null;
+let localServerDefaultProvider = "openai";
+let userSelectedModel = false;
+let advancedMaxResultsDirty = false;
+let currentTab = "live";
+let fixturesData = null;
+let selectedFixtureId = "ALL";
+let attachedImageDataUrl = null;
+let photoSelectionSeq = 0;
+let activePhotoReader = null;
+let photoReadPending = false;
+
+function getLocalCsrfToken() {
+  return (typeof window !== "undefined" && typeof window.__DALET_LOCAL_TOKEN__ === "string")
+    ? window.__DALET_LOCAL_TOKEN__
+    : "";
+}
+
+function esc(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function safeHttpUrl(url) {
+  const s = String(url ?? "").trim();
+  return /^https?:\/\/[^/\s]+/i.test(s) ? s : "";
+}
+
+function safeArray(val) {
+  return Array.isArray(val) ? val : [];
+}
+
+function safeFiniteInt(val, fallback, maxVal = 100) {
+  if (typeof val === "number" && Number.isFinite(val) && Number.isInteger(val) && val >= 0 && val <= maxVal) {
+    return val;
+  }
+  return fallback;
+}
+
+function safeFiniteNum(val) {
+  return (typeof val === "number" && Number.isFinite(val)) ? val : null;
+}
+
+function normalizeBackendBase(raw) {
+  const s = String(raw ?? "").trim();
+  if (!s) return null;
+  try {
+    const u = new URL(s);
+    if (u.username || u.password || u.search || u.hash) return null;
+    const proto = u.protocol.toLowerCase();
+    const host = (u.hostname || "").toLowerCase();
+    const isLoopback = host === "127.0.0.1" || host === "localhost" || host === "[::1]" || host === "::1";
+    if (proto !== "https:" && !(proto === "http:" && isLoopback)) return null;
+    const cleanPath = (u.pathname || "").replace(/\/+$/, "");
+    return { origin: u.origin, base: u.origin + cleanPath };
+  } catch (_) {
+    return null;
+  }
+}
+
+function isTrustedFirstPartyOrigin(origin) {
+  if (!origin) return false;
+  const winOrigin = (typeof window !== "undefined" && window.location && window.location.origin)
+    ? String(window.location.origin)
+    : "";
+  return origin === FIRST_PARTY_ORIGIN || (Boolean(winOrigin) && winOrigin !== "null" && origin === winOrigin);
+}
+
+function isStaticDemoHost() {
+  const loc = (typeof window !== "undefined" && window.location) ? window.location : {};
+  const host = String(loc.hostname || "").toLowerCase();
+  return STATIC_DEMO_HOSTS.has(host) || host.endsWith(".github.io") || loc.protocol === "file:";
+}
+
+function fmtPrice(minor) {
+  const n = safeFiniteNum(minor);
+  if (n === null) return "—";
+  return "$" + (n / 100).toFixed(2);
+}
+
+function fmtPriceRange(lo, hi) {
+  const nLo = safeFiniteNum(lo);
+  const nHi = safeFiniteNum(hi);
+  if (nLo === null) return "N/A";
+  if (nHi === null || nLo === nHi) return "$" + nLo.toFixed(2);
+  return "$" + nLo.toFixed(2) + " – $" + nHi.toFixed(2);
+}
+
+function readPhotoFile(file) {
+  const errBox = document.getElementById("error-banner");
+  if (!file) return;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    if (errBox) {
+      errBox.textContent = "Unsupported photo format. Please choose a JPEG, PNG, or WEBP image.";
+      errBox.classList.remove("hidden");
+    }
+    return;
+  }
+  if (file.size > 4 * 1024 * 1024) {
+    if (errBox) {
+      errBox.textContent = "Photo exceeds the 4 MB limit.";
+      errBox.classList.remove("hidden");
+    }
+    return;
+  }
+  const seq = ++photoSelectionSeq;
+  if (activePhotoReader && typeof activePhotoReader.abort === "function") {
+    try { activePhotoReader.abort(); } catch (_) {}
+  }
+  const reader = new FileReader();
+  activePhotoReader = reader;
+  photoReadPending = true;
+  reader.onload = () => {
+    if (seq !== photoSelectionSeq) return;
+    activePhotoReader = null;
+    photoReadPending = false;
+    attachedImageDataUrl = String(reader.result || "");
+    const thumb = document.getElementById("photo-thumb");
+    if (thumb) thumb.src = attachedImageDataUrl;
+    const nameEl = document.getElementById("photo-name");
+    if (nameEl) nameEl.textContent = file.name || "Reference photo attached";
+    const prev = document.getElementById("photo-preview");
+    if (prev) prev.classList.remove("hidden");
+    if (errBox) errBox.classList.add("hidden");
+  };
+  reader.onerror = () => {
+    if (seq !== photoSelectionSeq) return;
+    activePhotoReader = null;
+    photoReadPending = false;
+    if (errBox) {
+      errBox.textContent = "Could not read the selected photo.";
+      errBox.classList.remove("hidden");
+    }
+  };
+  reader.onabort = () => {
+    if (seq !== photoSelectionSeq) return;
+    activePhotoReader = null;
+    photoReadPending = false;
+  };
+  reader.readAsDataURL(file);
+}
+
+function handlePhotoPicked(ev) {
+  const file = ev.target && ev.target.files && ev.target.files[0];
+  readPhotoFile(file);
+}
+
+function handlePhotoDragOver(ev) {
+  if (runtimeMode !== "local") return;
+  ev.preventDefault();
+  const shell = document.getElementById("search-shell");
+  if (shell) shell.classList.add("drag-over");
+}
+
+function handlePhotoDragLeave() {
+  const shell = document.getElementById("search-shell");
+  if (shell) shell.classList.remove("drag-over");
+}
+
+function handlePhotoDrop(ev) {
+  if (runtimeMode !== "local") return;
+  ev.preventDefault();
+  const shell = document.getElementById("search-shell");
+  if (shell) shell.classList.remove("drag-over");
+  const file = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+  readPhotoFile(file);
+}
+
+function clearPhoto() {
+  photoSelectionSeq += 1;
+  if (activePhotoReader && typeof activePhotoReader.abort === "function") {
+    try { activePhotoReader.abort(); } catch (_) {}
+  }
+  activePhotoReader = null;
+  photoReadPending = false;
+  attachedImageDataUrl = null;
+  const inp = document.getElementById("photo-input");
+  if (inp) inp.value = "";
+  const thumb = document.getElementById("photo-thumb");
+  if (thumb) thumb.src = "";
+  const prev = document.getElementById("photo-preview");
+  if (prev) prev.classList.add("hidden");
+}
+
+function toggleAdvanced() {
+  const el = document.getElementById("advanced-panel");
+  if (el) el.classList.toggle("hidden");
+}
+
+function pickExample(q) {
+  const el = document.getElementById("query-input");
+  if (el) {
+    el.value = q;
+    if (typeof el.focus === "function") el.focus();
+  }
+}
+
+function updateProgressStages(activeStage) {
+  const order = ["intent", "searching", "verifying", "rerank"];
+  const idx = order.indexOf(activeStage);
+  order.forEach((st, i) => {
+    const el = document.getElementById("stage-" + st);
+    if (!el) return;
+    el.classList.remove("active", "done");
+    if (idx === -1) return;
+    if (i < idx) el.classList.add("done");
+    else if (i === idx) el.classList.add("active");
+  });
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  const tLive = document.getElementById("tab-live");
+  const tFix = document.getElementById("tab-fixtures");
+  const vLive = document.getElementById("view-live");
+  const vFix = document.getElementById("view-fixtures");
+  if (tLive) tLive.classList.toggle("active", tab === "live");
+  if (tFix) tFix.classList.toggle("active", tab === "fixtures");
+  if (vLive) vLive.classList.toggle("hidden", tab !== "live");
+  if (vFix) vFix.classList.toggle("hidden", tab !== "fixtures");
+  if (tab === "fixtures" && !fixturesData) {
+    loadFixtures();
+  }
+}
+
+function syncPendingConfirmUi() {
+  const btn = document.getElementById("search-btn");
+  if (btn) btn.disabled = Boolean(pendingSuggestedBackend) || Boolean(activeSearch);
+}
+
+function handleLimitSelectChanged() {
+  advancedMaxResultsDirty = false;
+  const limEl = document.getElementById("limit-select");
+  const optEl = document.getElementById("opt-results");
+  if (limEl && optEl) optEl.value = String(limEl.value);
+}
+
+function handleOptResultsChanged() {
+  advancedMaxResultsDirty = true;
+  const optEl = document.getElementById("opt-results");
+  const limEl = document.getElementById("limit-select");
+  if (optEl && limEl && ["1", "3", "5"].includes(String(optEl.value))) {
+    limEl.value = String(optEl.value);
+  }
+}
+
+function handleModelChanged() {
+  userSelectedModel = true;
+  cancelActiveSearch("model_changed");
+}
+
+function cancelActiveSearch() {
+  if (!activeSearch) return;
+  const run = activeSearch;
+  activeSearch = null;
+  run.cancelled = true;
+  run.apiKey = "";
+  if (run.pollTimer) { clearTimeout(run.pollTimer); run.pollTimer = null; }
+  if (run.requestTimer) { clearTimeout(run.requestTimer); run.requestTimer = null; }
+  if (run.pollResolve) { const r = run.pollResolve; run.pollResolve = null; r(); }
+  if (run.progressTimer) { clearInterval(run.progressTimer); run.progressTimer = null; }
+  if (run.abortController && typeof run.abortController.abort === "function") {
+    try { run.abortController.abort(); } catch (_) {}
+  }
+  const progBox = document.getElementById("progress-banner");
+  if (progBox) progBox.classList.add("hidden");
+  syncPendingConfirmUi();
+}
+
+function syncSessionKey() {
+  const el = document.getElementById("api-key-input");
+  sessionApiKey = (el && el.value ? el.value : "").trim();
+}
+
+function handleKeyEdited() {
+  cancelActiveSearch();
+  syncSessionKey();
+}
+
+function clearApiKey() {
+  cancelActiveSearch();
+  sessionApiKey = "";
+  const el = document.getElementById("api-key-input");
+  if (el) el.value = "";
+}
+
+function handleProviderChanged() {
+  cancelActiveSearch();
+  userSelectedModel = false;
+  const prov = (document.getElementById("provider-select") || {}).value;
+  const pref = (runtimeMode === "local" && prov === localServerDefaultProvider) ? localServerDefaultModel : "";
+  syncModelOptions(pref);
+}
+
+function updateColdStartNotice() {
+  const noteEl = document.getElementById("cold-start-note");
+  if (!noteEl) return;
+  const raw = (document.getElementById("api-base-input").value || "").trim();
+  const parsed = normalizeBackendBase(raw);
+  const winOrigin = (typeof window !== "undefined" && window.location && window.location.origin)
+    ? String(window.location.origin)
+    : "";
+  const isFirstPartyRender = (parsed && parsed.origin === FIRST_PARTY_ORIGIN)
+    || (!raw && winOrigin === FIRST_PARTY_ORIGIN);
+  if (isFirstPartyRender) noteEl.classList.remove("hidden");
+  else noteEl.classList.add("hidden");
+}
+
+function handleBackendInputChanged() {
+  cancelActiveSearch();
+  const raw = (document.getElementById("api-base-input").value || "").trim();
+  const parsed = normalizeBackendBase(raw);
+  const nextOrigin = parsed ? parsed.origin : (raw ? raw : "");
+  if (nextOrigin !== lastBackendOrigin) {
+    lastBackendOrigin = nextOrigin;
+    // Automatically wipe in-memory API key whenever target backend origin changes.
+    sessionApiKey = "";
+    const keyEl = document.getElementById("api-key-input");
+    if (keyEl) keyEl.value = "";
+  }
+  updateColdStartNotice();
+}
+
+function confirmSuggestedBackend() {
+  if (!pendingSuggestedBackend) return;
+  const chosen = pendingSuggestedBackend;
+  pendingSuggestedBackend = null;
+  cancelActiveSearch();
+  sessionApiKey = "";
+  const keyEl = document.getElementById("api-key-input");
+  if (keyEl) keyEl.value = "";
+  const inputEl = document.getElementById("api-base-input");
+  if (inputEl) inputEl.value = chosen.base;
+  lastBackendOrigin = chosen.origin;
+  const banner = document.getElementById("api-confirm-banner");
+  if (banner) banner.classList.add("hidden");
+  syncPendingConfirmUi();
+  updateColdStartNotice();
+  checkBackendHealth(false);
+}
+
+function dismissSuggestedBackend() {
+  pendingSuggestedBackend = null;
+  const banner = document.getElementById("api-confirm-banner");
+  if (banner) banner.classList.add("hidden");
+  syncPendingConfirmUi();
+}
+
+function syncModelOptions(preferredModel) {
+  const prov = document.getElementById("provider-select").value;
+  const sel = document.getElementById("model-select");
+  const baseList = PROVIDER_MODELS[prov] || PROVIDER_MODELS.openai;
+  const list = baseList.slice();
+  const pref = (typeof preferredModel === "string" && preferredModel.trim()) ? preferredModel.trim() : "";
+  if (pref && !list.includes(pref)) {
+    list.unshift(pref);
+  }
+  const chosen = pref && list.includes(pref) ? pref : list[0];
+  sel.innerHTML = list.map(m => `<option value="${esc(m)}"${m === chosen ? " selected" : ""}>${esc(m)}</option>`).join("");
+  sel.value = chosen;
+}
+
+function getEffectiveApiBase() {
+  const raw = (document.getElementById("api-base-input").value || "").trim();
+  if (!raw) return "";
+  const parsed = normalizeBackendBase(raw);
+  return parsed ? parsed.base : "";
+}
+
+function isStaticGithubPagesWithoutBackend() {
+  const raw = (document.getElementById("api-base-input").value || "").trim();
+  if (raw) return false;
+  return isStaticDemoHost();
+}
+
+function applyRuntimeModeUI(mode) {
+  runtimeMode = mode;
+  const isLocal = mode === "local";
+  ["local-tabs", "photo-btn", "adv-btn", "local-examples-row", "local-photo-hint"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (isLocal) el.classList.remove("hidden");
+    else el.classList.add("hidden");
+  });
+  const titleEl = document.getElementById("search-panel-title");
+  if (titleEl) {
+    titleEl.textContent = isLocal ? "Live Search (Local Server)" : "Live Search (Bring Your Own Key)";
+  }
+}
+
+function showInfo(msg) {
+  const el = document.getElementById("info-banner");
+  if (!el) return;
+  if (!msg) { el.classList.add("hidden"); return; }
+  el.textContent = msg;
+  el.classList.remove("hidden");
+}
+
+function showError(msg) {
+  const el = document.getElementById("error-banner");
+  if (!el) return;
+  if (!msg) { el.classList.add("hidden"); return; }
+  el.textContent = msg;
+  el.classList.remove("hidden");
+}
+
+async function checkBackendHealth(silent) {
+  const badge = document.getElementById("backend-status");
+  const rawBase = (document.getElementById("api-base-input").value || "").trim();
+  if (rawBase && !normalizeBackendBase(rawBase)) {
+    badge.className = "status-indicator warn";
+    badge.innerHTML = '<span class="status-dot"></span> Invalid backend URL';
+    if (!silent) showError("Backend API URL must be HTTPS (or http://127.0.0.1 / http://localhost for local testing).");
+    return false;
+  }
+  if (isStaticGithubPagesWithoutBackend()) {
+    badge.className = "status-indicator warn";
+    badge.innerHTML = '<span class="status-dot"></span> Recorded showcase (no backend URL)';
+    if (!silent) {
+      showInfo("Currently displaying recorded US runs. Enter a trusted BYOK backend URL above or run locally per README to execute live searches.");
+    }
+    return false;
+  }
+  const base = getEffectiveApiBase();
+  const ac = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = ac ? setTimeout(() => { try { ac.abort(); } catch (_) {} }, COLD_START_TIMEOUT_MS) : null;
+  try {
+    const opts = { method: "GET", redirect: "error", cache: "no-store" };
+    if (ac) opts.signal = ac.signal;
+    const resp = await fetch(`${base}/api/health`, opts);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    if (!data || data.ok !== true) throw new Error("Unhealthy response");
+    const mode = typeof data.mode === "string" ? data.mode : "live";
+    if (mode === "local" && !base && getLocalCsrfToken()) {
+      applyRuntimeModeUI("local");
+    } else if (mode === "public-byok") {
+      applyRuntimeModeUI("public-byok");
+    }
+    badge.className = "status-indicator ready";
+    badge.innerHTML = `<span class="status-dot"></span> Backend ready (${esc(mode)})`;
+    if (!silent) showInfo("");
+    return true;
+  } catch (_) {
+    badge.className = "status-indicator warn";
+    badge.innerHTML = '<span class="status-dot"></span> Recorded showcase (backend unreachable)';
+    if (!silent) {
+      showInfo("Live backend is unreachable (if using Render Free tier, wake-up can take ~30–50s) — displaying recorded US runs below.");
+    }
+    return false;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+function toggleAllVariants(tableId, btnId, total) {
+  const rows = document.querySelectorAll(`#${tableId} tr.extra-variant`);
+  const btn = document.getElementById(btnId);
+  const currentlyHidden = rows.length && rows[0].classList.contains("hidden");
+  rows.forEach(r => r.classList.toggle("hidden", !currentlyHidden));
+  btn.textContent = currentlyHidden ? "Show fewer variants" : `Show all ${total} variants`;
+}
+
+function renderProductCard(p) {
+  const cid = "card-" + (++cardCounter);
+  const optNames = (p.options || []).map(o => o.name);
+  const showPriceCol = Boolean(p.has_price_spread);
+  const variants = p.variants || [];
+  const collapseLimit = 8;
+
+  const optHeaders = optNames.length ? optNames.map(k => `<th>${esc(k)}</th>`).join("") : "<th>Option</th>";
+  const priceHeader = showPriceCol ? "<th>Price</th>" : "";
+
+  const varRows = variants.map((v, idx) => {
+    const isSoldOut = v.availability === "out_of_stock";
+    const hiddenCls = idx >= collapseLimit ? " extra-variant hidden" : "";
+    const optCells = optNames.length
+      ? optNames.map(k => `<td>${esc((v.options || {})[k] || "—")}</td>`).join("")
+      : "<td>Standard</td>";
+    const cmp = v.compare_at_price_minor && v.compare_at_price_minor > v.price_minor
+      ? `<span class="compare-price">${fmtPrice(v.compare_at_price_minor)}</span>` : "";
+    const priceCell = showPriceCol ? `<td>${fmtPrice(v.price_minor)}${cmp}</td>` : "";
+    const stockCell = isSoldOut
+      ? '<span class="stock-out">Sold out</span>'
+      : `<span class="stock-in">${esc(v.availability === "in_stock" ? "In stock" : v.availability)}</span>`;
+    return `<tr class="${isSoldOut ? "sold-out-row" : ""}${hiddenCls}">${optCells}${priceCell}<td>${stockCell}</td></tr>`;
+  }).join("");
+
+  const showMoreBtn = variants.length > collapseLimit
+    ? `<button type="button" class="show-more-btn" id="${cid}-more" onclick="toggleAllVariants('${cid}-tbl','${cid}-more',${variants.length})">Show all ${variants.length} variants</button>`
+    : "";
+
+  const thumbUrl = safeHttpUrl(p.hero_image_url);
+  const thumbHtml = thumbUrl
+    ? `<div class="thumb-wrap"><img src="${esc(thumbUrl)}" alt="${esc(p.title)}" loading="lazy" onerror="this.parentElement.style.display='none'" /></div>`
+    : "";
+
+  const totalVariants = variants.length || p.variant_count || 0;
+  const inStockCnt = variants.length ? variants.filter(v => v.availability === "in_stock").length : (p.in_stock_count || 0);
+  const soldOutCnt = variants.length ? variants.filter(v => v.availability === "out_of_stock").length : (p.sold_out_count || 0);
+  const preorderCnt = variants.length ? variants.filter(v => v.availability === "preorder").length : (p.preorder_count || 0);
+  const backorderCnt = variants.length ? variants.filter(v => v.availability === "backorder").length : (p.backorder_count || 0);
+  const otherAvailCnt = Math.max(0, totalVariants - inStockCnt - soldOutCnt - preorderCnt - backorderCnt);
+
+  let variantLine = `${totalVariants} variant${totalVariants === 1 ? "" : "s"}`;
+  if (totalVariants > 0 && inStockCnt === totalVariants) {
+    variantLine = `${totalVariants} variants · all in stock`;
+  } else {
+    const availParts = [];
+    if (inStockCnt > 0) availParts.push(`${inStockCnt} in stock`);
+    if (preorderCnt > 0) availParts.push(`${preorderCnt} preorder`);
+    if (backorderCnt > 0) availParts.push(`${backorderCnt} backorder`);
+    if (soldOutCnt > 0) availParts.push(`${soldOutCnt} sold out`);
+    if (otherAvailCnt > 0) availParts.push(`${otherAvailCnt} other`);
+    if (availParts.length) variantLine += " · " + availParts.join(" · ");
+  }
+
+  const brandLabel = p.brand || p.retailer_name || p.retailer_id;
+  const safeProdUrl = safeHttpUrl(p.product_url);
+  const merchantLink = safeProdUrl
+    ? `<a href="${esc(safeProdUrl)}" target="_blank" rel="noopener noreferrer">${esc(p.retailer_id)} ↗</a>`
+    : `<span>${esc(p.retailer_id)}</span>`;
+  const schemaBadgeHtml = p.official_validator_status === "passed"
+    ? '<span class="schema-badge">✓ Passes official schema</span>'
+    : '<span class="count-badge">Validation issue</span>';
+
+  const provItems = [];
+  for (const [modName, mod] of Object.entries(p.source_modules || {})) {
+    for (const pr of safeArray(mod && mod.provenance)) {
+      provItems.push(`<div class="evidence-item"><strong>${esc(modName)}</strong> · ${esc(pr.path)} · ${esc(pr.source_reference || "")}</div>`);
+    }
+  }
+  const provSection = provItems.length
+    ? `<div style="font-weight:600;margin-bottom:6px;">Evidence pointers</div><div class="evidence-list">${provItems.join("")}</div>`
+    : "";
+
+  return `
+  <article class="product-card">
+    <div class="product-head">
+      ${thumbHtml}
+      <div class="product-meta">
+        <h3 class="product-title">${esc(p.title)}</h3>
+        <div class="product-merchant">${esc(brandLabel)} · ${merchantLink} · ${esc(p.country)} / ${esc(p.currency)}</div>
+        <div class="price-line">
+          <span class="price-main">${fmtPriceRange(p.min_price_usd, p.max_price_usd)}</span>
+          ${schemaBadgeHtml}
+        </div>
+        <div class="product-submeta">
+          <span>${esc(variantLine)}</span>
+          <span>·</span>
+          <span>Source: ${esc((p.source_label || "Store data").toLowerCase())}</span>
+        </div>
+      </div>
+    </div>
+    <div class="product-body">
+      ${p.match_reason ? `<div class="match-reason"><strong>Why it matches:</strong> ${esc(p.match_reason)}</div>` : ""}
+      <div class="variant-table-wrap">
+        <table id="${cid}-tbl">
+          <thead><tr>${optHeaders}${priceHeader}<th>Status</th></tr></thead>
+          <tbody>${varRows}</tbody>
+        </table>
+        ${showMoreBtn}
+      </div>
+      <details class="drawer">
+        <summary>Technical details &amp; official V6 JSON</summary>
+        <div class="drawer-content">
+          <div class="tech-kv">
+            <div><strong>item_code:</strong> ${esc((p.item_code || "").slice(0, 22))}…</div>
+            <div><strong>proof:</strong> ${esc(p.completeness_source || "verified")}</div>
+            <div><strong>snapshot_sha256:</strong> ${esc((p.snapshot_sha256 || "").slice(0, 14))}</div>
+            <div><strong>observed_at:</strong> ${esc(p.observed_at || "")}</div>
+          </div>
+          ${provSection}
+          <div style="font-weight:600;margin-bottom:4px;">Official Alabaster scene-product-v6 JSON</div>
+          <pre class="json-box">${esc(JSON.stringify(p.v6_record, null, 2))}</pre>
+        </div>
+      </details>
+    </div>
+  </article>`;
+}
+
+function renderGroupedSkipList(entries, isSearchErrors) {
+  const list = safeArray(entries);
+  if (!list.length) return "";
+  const groups = new Map();
+  for (const item of list) {
+    if (!item || typeof item !== "object") continue;
+    const key = String(item.skip_reason || "unknown");
+    if (!groups.has(key)) {
+      groups.set(key, { title: String(item.group_title || key), explanation: String(item.explanation || ""), items: [] });
+    }
+    groups.get(key).items.push(item);
+  }
+  const sorted = Array.from(groups.values()).sort((a, b) => b.items.length - a.items.length);
+  return `<div class="group-stack">${sorted.map(g => {
+    const rowsHtml = g.items.map(it => {
+      const safeSkipUrl = safeHttpUrl(it.url);
+      const labelHtml = isSearchErrors
+        ? `<span style="font-weight:500;">Sub-query: &quot;${esc(it.sub_query || "")}&quot;</span>`
+        : (safeSkipUrl
+            ? `<a class="skip-link" href="${esc(safeSkipUrl)}" target="_blank" rel="noopener noreferrer">${esc(it.display_name || safeSkipUrl)} ↗</a>`
+            : `<span style="font-weight:500;">${esc(it.display_name || it.url || "")}</span>`);
+      const rawBits = [];
+      const httpCode = safeFiniteInt(it.http_status, 0, 599);
+      if (httpCode > 0) rawBits.push(`HTTP ${httpCode}`);
+      if (it.skip_reason) rawBits.push(`code=${String(it.skip_reason)}`);
+      if (it.fixture) rawBits.push(`fixture=${String(it.fixture)}`);
+      if (it.detail) rawBits.push(String(it.detail));
+      const rawDrawer = rawBits.length
+        ? `<details style="font-size:12px;color:var(--muted);"><summary style="cursor:pointer;">Raw detail</summary><div class="raw-error-body">${esc(rawBits.join(" · "))}</div></details>`
+        : "";
+      return `<div class="skip-row"><div>${labelHtml}</div>${rawDrawer}</div>`;
+    }).join("");
+    return `
+    <details class="reason-group">
+      <summary>
+        <div>
+          <div class="group-title-row">
+            <span class="group-title">${esc(g.title)}</span>
+            <span class="count-badge">${esc(g.items.length)}</span>
+          </div>
+          <div class="group-desc">${esc(g.explanation)}</div>
+        </div>
+        <span style="font-size:12px;color:var(--muted);">Details ▾</span>
+      </summary>
+      <div class="group-items">${rowsHtml}</div>
+    </details>`;
+  }).join("")}</div>`;
+}
+
+function renderRunData(data) {
+  const root = document.getElementById("results-root");
+  if (!data || typeof data !== "object") {
+    root.innerHTML = '<div class="empty-state">No results loaded yet.</div>';
+    return;
+  }
+  const products = safeArray(data.products).filter(p => p && typeof p === "object");
+  const skippedStores = safeArray(data.skipped_stores).filter(s => s && typeof s === "object");
+  const searchErrors = safeArray(data.search_errors).filter(e => e && typeof e === "object");
+  const acceptedCount = products.length;
+  const rawMaxResults = data.budget && typeof data.budget === "object" ? data.budget.max_results : null;
+  const target = safeFiniteInt(rawMaxResults, acceptedCount || 5, 100);
+  const elapsedVal = safeFiniteNum(data.elapsed_s);
+  const elapsedStr = elapsedVal !== null ? `${elapsedVal}s` : "—";
+  const modelStr = typeof data.model === "string" && data.model.trim() ? data.model.trim() : "gpt-6-luna";
+  const modeLabel = data.mode === "recorded"
+    ? (data.derived_view ? "Derived re-rank view (same capture)" : "Recorded live US capture")
+    : `Live BYOK (${typeof data.provider === "string" ? data.provider : "openai"})`;
+
+  const hasAuthFailure = searchErrors.some(e => {
+    const code = safeFiniteInt(e.http_status, 0, 599);
+    const detail = String(e.detail || "");
+    return code === 401 || code === 403 || /\b(401|unauthorized|invalid[_\s-]*api[_\s-]*key|authentication)\b/i.test(detail);
+  });
+
+  let schemaText = "No products validated";
+  let schemaOkCls = "";
+  let schemaSub = "Untouched official Alabaster V6 validator";
+  let statusBanner = "";
+
+  if (acceptedCount > 0) {
+    if (data.official_cli_passed === true) {
+      schemaText = `${acceptedCount} / ${acceptedCount} pass official V6`;
+      schemaOkCls = "ok";
+    } else {
+      schemaText = "Validation issue";
+    }
+  } else if (hasAuthFailure) {
+    schemaText = "Provider auth failed (401/403)";
+    schemaSub = "Upstream rejected the supplied API key";
+    statusBanner = `<div class="alert-error">Provider authentication failed (HTTP 401/403) across ${esc(searchErrors.length)} search sub-queries. Verify your API key, selected provider, and account quota — no products were validated.</div>`;
+  } else if (searchErrors.length > 0) {
+    schemaText = "Search provider error";
+    schemaSub = `${searchErrors.length} upstream sub-query failure${searchErrors.length === 1 ? "" : "s"}`;
+    statusBanner = `<div class="callout-info">Upstream search provider returned errors across ${esc(searchErrors.length)} sub-queries — no candidate products were validated.</div>`;
+  } else {
+    schemaText = "No products validated";
+    schemaSub = skippedStores.length ? "All discovered stores skipped by strict gates" : "Empty result set";
+  }
+
+  const timings = (data.stage_timings && typeof data.stage_timings === "object") ? data.stage_timings : {};
+  const timingParts = [];
+  if (safeFiniteNum(timings.intent_s) > 0) timingParts.push(`Intent ${Number(timings.intent_s).toFixed(1)}s`);
+  if (safeFiniteNum(timings.search_and_verify_s) > 0) timingParts.push(`Search & verify ${Number(timings.search_and_verify_s).toFixed(1)}s`);
+  if (safeFiniteNum(timings.rerank_s) > 0) {
+    const rankLbl = data.rerank_mode === "vision" ? "Visual rank" : "Rank";
+    timingParts.push(`${rankLbl} ${Number(timings.rerank_s).toFixed(1)}s`);
+  }
+  const runSub = timingParts.length ? timingParts.join(" · ") : modeLabel;
+
+  const productsHtml = products.length
+    ? `<div class="products-grid">${products.map(renderProductCard).join("")}</div>`
+    : (hasAuthFailure || searchErrors.length > 0
+        ? '<div class="empty-state">Search did not complete due to upstream provider errors (see details below).</div>'
+        : '<div class="empty-state">No stores passed all strict verification gates for this query.</div>');
+
+  const storesSection = skippedStores.length
+    ? `<div class="section-header"><h2>Skipped stores (${esc(skippedStores.length)})</h2><span class="hint">Honest Skip Ledger · unverified or rate-limited stores are never guessed</span></div>${renderGroupedSkipList(skippedStores, false)}`
+    : "";
+
+  const errorsSection = searchErrors.length
+    ? `<div class="section-header"><h2>Upstream search errors (${esc(searchErrors.length)})</h2><span class="hint">Provider-side sub-query failures, tracked separately from store rejections</span></div>${renderGroupedSkipList(searchErrors, true)}`
+    : "";
+
+  root.innerHTML = `
+    <div class="summary-grid">
+      <div class="stat-card">
+        <div class="stat-label">Verified products</div>
+        <div class="stat-value">${esc(acceptedCount)} of ${esc(target)} target</div>
+        <div class="stat-sub">${esc(skippedStores.length)} stores skipped${searchErrors.length ? ` · ${esc(searchErrors.length)} search errors` : ""}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Schema validation</div>
+        <div class="stat-value ${schemaOkCls}">${esc(schemaText)}</div>
+        <div class="stat-sub">${esc(schemaSub)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Run metadata</div>
+        <div class="stat-value">${esc(elapsedStr)} · ${esc(modelStr)}</div>
+        <div class="stat-sub">${esc(runSub)}</div>
+      </div>
+    </div>
+
+    ${statusBanner}
+
+    <div class="section-header">
+      <h2>Verified products (${esc(acceptedCount)})</h2>
+      <span class="hint">${data.query_mode === "image_description_search" ? "Photo match: " : "Query: "}&quot;${esc(typeof data.query === "string" ? data.query : "")}&quot;</span>
+    </div>
+    ${productsHtml}
+    ${storesSection}
+    ${errorsSection}
+  `;
+}
+
+function selectRecordedRun(id) {
+  activeRunId = id;
+  renderRecordedBar();
+  const found = recordedRuns.find(r => r && r.id === id) || recordedRuns[0];
+  if (found) {
+    document.getElementById("query-input").value = typeof found.query === "string" ? found.query : "";
+    renderRunData(found);
+  }
+}
+
+function renderRecordedBar() {
+  const bar = document.getElementById("recorded-bar");
+  if (!bar) return;
+  if (!recordedRuns.length) {
+    bar.innerHTML = '<span style="font-size:12px;color:var(--muted);">No recorded samples bundled.</span>';
+    return;
+  }
+  bar.innerHTML = recordedRuns.map(r => {
+    const cnt = safeArray(r.products).length;
+    const active = r.id === activeRunId ? "active" : "";
+    return `<button type="button" class="run-chip ${active}" data-run-id="${esc(r.id)}" onclick="selectRecordedRun(this.dataset.runId)">${esc(r.label || r.query)} (${esc(cnt)}/5)</button>`;
+  }).join("");
+}
+
+function renderFixtureView() {
+  if (!fixturesData) return;
+  const chipsEl = document.getElementById("fixture-chips");
+  const detailEl = document.getElementById("fixture-detail");
+  const list = safeArray(fixturesData.fixtures);
+
+  const allChip = `<button type="button" class="fixture-chip ${selectedFixtureId === "ALL" ? "active" : ""}" onclick="selectFixture('ALL')">
+    <span>All ${esc(fixturesData.total_fixtures)} fixtures</span>
+    <span class="tag-accept">${esc(fixturesData.matched_count)}/${esc(fixturesData.total_fixtures)} pass</span>
+  </button>`;
+
+  const itemChips = list.map(f => {
+    const tag = f.actual_outcome === "accepted"
+      ? '<span class="tag-accept">Accepted</span>'
+      : '<span class="tag-skip">Skipped</span>';
+    return `<button type="button" class="fixture-chip ${selectedFixtureId === f.id ? "active" : ""}" data-fix-id="${esc(f.id)}" onclick="selectFixture(this.dataset.fixId)">
+      <span>${esc(f.display_label || f.id)}</span> · ${tag}
+    </button>`;
+  }).join("");
+  chipsEl.innerHTML = allChip + itemChips;
+
+  const chosen = selectedFixtureId === "ALL" ? list : list.filter(f => f.id === selectedFixtureId);
+  const products = chosen.filter(f => f.product).map(f => f.product);
+  const skips = chosen.filter(f => f.skip_entry).map(f => f.skip_entry);
+
+  detailEl.innerHTML = `
+    <div class="summary-grid">
+      <div class="stat-card">
+        <div class="stat-label">Fixture assertions</div>
+        <div class="stat-value ok">${esc(fixturesData.matched_count)} / ${esc(fixturesData.total_fixtures)} pass</div>
+        <div class="stat-sub">${esc(fixturesData.accepted_count)} accepted · ${esc(fixturesData.skipped_count)} expected skips</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Schema validation</div>
+        <div class="stat-value ok">${esc(fixturesData.accepted_count)} / ${esc(fixturesData.accepted_count)} pass official V6</div>
+        <div class="stat-sub">Zero invented fields</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Replay run</div>
+        <div class="stat-value">${esc(fixturesData.elapsed_s)}s · Offline</div>
+        <div class="stat-sub">Zero network calls · deterministic snapshots</div>
+      </div>
+    </div>
+
+    ${products.length ? `<div class="section-header"><h2>Accepted fixture products (${esc(products.length)})</h2><span class="hint">Verified variants with sold-out items retained</span></div><div class="products-grid">${products.map(renderProductCard).join("")}</div>` : ""}
+    ${skips.length ? `<div class="section-header"><h2>Expected gate rejections (${esc(skips.length)})</h2><span class="hint">Adversarial cases caught before schema assembly</span></div>${renderGroupedSkipList(skips, false)}` : ""}
+  `;
+}
+
+function selectFixture(id) {
+  selectedFixtureId = id;
+  renderFixtureView();
+}
+
+async function loadFixtures() {
+  try {
+    const resp = await fetch("/api/fixtures", { method: "GET", redirect: "error", cache: "no-store" });
+    fixturesData = await resp.json();
+    const sumEl = document.getElementById("fixtures-summary-text");
+    if (sumEl) sumEl.textContent = `${fixturesData.matched_count}/${fixturesData.total_fixtures} pass`;
+    renderFixtureView();
+  } catch (err) {
+    showError(err && err.message ? String(err.message) : "Could not load offline fixtures.");
+  }
+}
+
+async function handleLiveSearch(ev) {
+  ev.preventDefault();
+  showError("");
+  if (pendingSuggestedBackend) {
+    showInfo(`Confirm or dismiss the suggested backend origin (${pendingSuggestedBackend.origin}) above before running a live search.`);
+    return;
+  }
+  if (photoReadPending) {
+    showError("Please wait for the selected photo to finish loading.");
+    return;
+  }
+  syncSessionKey();
+  const query = (document.getElementById("query-input").value || "").trim();
+  const isLocalSameOrigin = runtimeMode === "local" && !getEffectiveApiBase() && Boolean(getLocalCsrfToken());
+  if (!query && !(isLocalSameOrigin && attachedImageDataUrl)) {
+    showError("Please enter a product search query.");
+    return;
+  }
+  const rawBase = (document.getElementById("api-base-input").value || "").trim();
+  if (rawBase && !normalizeBackendBase(rawBase)) {
+    showError("Backend API URL must be HTTPS (or http://127.0.0.1 / http://localhost).");
+    return;
+  }
+  if (isStaticGithubPagesWithoutBackend()) {
+    showInfo("Currently displaying recorded US runs. Enter (or confirm) a trusted BYOK backend URL above, or run locally per README, to execute live searches.");
+    return;
+  }
+  if (!isLocalSameOrigin && !sessionApiKey) {
+    showError("Enter your OpenAI, Gemini, or Anthropic API key above (kept strictly in browser memory) to run a live BYOK search.");
+    return;
+  }
+
+  // Cancel any prior in-flight run and snapshot immutable credentials & destination for THIS run only.
+  cancelActiveSearch();
+  const effBase = getEffectiveApiBase();
+  const parsedEff = effBase ? normalizeBackendBase(effBase) : null;
+  const isFirstPartyCold = Boolean(parsedEff && parsedEff.origin === FIRST_PARTY_ORIGIN);
+  const maxCap = isLocalSameOrigin ? 10 : 5;
+  const visibleLimit = safeFiniteInt(Number((document.getElementById("limit-select") || {}).value), 5, maxCap) || 5;
+  const effectiveMaxResults = (isLocalSameOrigin && advancedMaxResultsDirty)
+    ? (safeFiniteInt(Number((document.getElementById("opt-results") || {}).value), visibleLimit, 10) || visibleLimit)
+    : visibleLimit;
+  const providerVal = document.getElementById("provider-select").value;
+  const selectedModel = String((document.getElementById("model-select") || {}).value || "").trim();
+  const omitLocalModel = isLocalSameOrigin
+    && !userSelectedModel
+    && !localServerDefaultModel
+    && providerVal === localServerDefaultProvider;
+
+  const run = {
+    base: effBase,
+    isLocal: isLocalSameOrigin,
+    csrfToken: isLocalSameOrigin ? getLocalCsrfToken() : "",
+    provider: providerVal,
+    model: omitLocalModel ? null : selectedModel,
+    apiKey: sessionApiKey,
+    limit: effectiveMaxResults,
+    cancelled: false,
+    timedOut: false,
+    abortController: typeof AbortController !== "undefined" ? new AbortController() : null,
+    pollTimer: null,
+    requestTimer: null,
+    pollResolve: null,
+    progressTimer: null,
+  };
+  activeSearch = run;
+
+  const btn = document.getElementById("search-btn");
+  const progBox = document.getElementById("progress-banner");
+  const progText = document.getElementById("progress-text");
+  const progTime = document.getElementById("progress-time");
+
+  showInfo("");
+  progBox.classList.remove("hidden");
+  updateProgressStages("intent");
+  progText.textContent = isFirstPartyCold
+    ? `Connecting to hosted backend & starting ${run.provider} search… (first request after idle may take ~30–50s)`
+    : (isLocalSameOrigin && attachedImageDataUrl
+        ? "Analyzing reference photo…"
+        : `Starting live ${run.provider} search…`);
+  progTime.textContent = "0.0s";
+  btn.disabled = true;
+  const started = Date.now();
+  run.progressTimer = setInterval(() => {
+    if (run.cancelled || activeSearch !== run) return;
+    progTime.textContent = `${((Date.now() - started) / 1000).toFixed(1)}s`;
+  }, 200);
+
+  const sleepCancelable = (ms) => new Promise((resolve) => {
+    if (run.cancelled || activeSearch !== run) { resolve(); return; }
+    run.pollResolve = resolve;
+    run.pollTimer = setTimeout(() => { run.pollTimer = null; run.pollResolve = null; resolve(); }, ms);
+  });
+
+  try {
+    const startHeaders = { "Content-Type": "application/json" };
+    if (run.isLocal) {
+      startHeaders["X-Demo-Token"] = run.csrfToken;
+      if (run.apiKey) startHeaders["X-Provider-Api-Key"] = run.apiKey;
+    } else {
+      startHeaders["X-Provider-Api-Key"] = run.apiKey;
+    }
+
+    const reqBody = run.isLocal
+      ? {
+          query,
+          provider: run.provider,
+          max_results: run.limit,
+          max_candidates: Number((document.getElementById("opt-candidates") || {}).value) || 30,
+          max_rounds: Number((document.getElementById("opt-rounds") || {}).value) || 3,
+          enable_vision_rerank: Boolean((document.getElementById("opt-vision") || { checked: true }).checked),
+        }
+      : { query, provider: run.provider, model: run.model, limit: run.limit };
+    if (run.isLocal && run.model) {
+      reqBody.model = run.model;
+    }
+    if (run.isLocal && attachedImageDataUrl) {
+      reqBody.image_base64 = attachedImageDataUrl;
+    }
+
+    const startOpts = {
+      method: "POST",
+      redirect: "error",
+      cache: "no-store",
+      headers: startHeaders,
+      body: JSON.stringify(reqBody),
+    };
+    if (run.abortController) {
+      startOpts.signal = run.abortController.signal;
+      run.requestTimer = setTimeout(() => {
+        if (!run.cancelled && activeSearch === run) {
+          run.timedOut = true;
+          try { run.abortController.abort(); } catch (_) {}
+        }
+      }, COLD_START_TIMEOUT_MS);
+    }
+
+    const startResp = await fetch(`${run.base}/api/search-jobs`, startOpts);
+    if (run.requestTimer) { clearTimeout(run.requestTimer); run.requestTimer = null; }
+    if (run.cancelled || activeSearch !== run) return;
+    const startPayload = await startResp.json();
+    if (run.cancelled || activeSearch !== run) return;
+    if (!startResp.ok) {
+      throw new Error((startPayload && startPayload.error) || `Search request failed (HTTP ${startResp.status})`);
+    }
+    const jobId = String(startPayload.job_id || "");
+    if (!jobId) throw new Error("Backend did not return a job_id.");
+
+    let finalResult = null;
+    while (!run.cancelled && activeSearch === run) {
+      await sleepCancelable(450);
+      if (run.cancelled || activeSearch !== run) return;
+      const pollHeaders = run.isLocal
+        ? { "Content-Type": "application/json", "X-Demo-Token": run.csrfToken }
+        : { "X-Provider-Api-Key": run.apiKey };
+      const pollOpts = {
+        method: "GET",
+        redirect: "error",
+        cache: "no-store",
+        headers: pollHeaders,
+      };
+      if (run.abortController) pollOpts.signal = run.abortController.signal;
+      const pollResp = await fetch(`${run.base}/api/search-jobs/${encodeURIComponent(jobId)}`, pollOpts);
+      if (run.cancelled || activeSearch !== run) return;
+      const job = await pollResp.json();
+      if (run.cancelled || activeSearch !== run) return;
+      if (!pollResp.ok) {
+        throw new Error((job && job.error) || `Job poll failed (HTTP ${pollResp.status})`);
+      }
+      if (job.stage) updateProgressStages(job.stage);
+      if (job.message) progText.textContent = String(job.message);
+      if (job.status === "done") {
+        finalResult = job.result;
+        break;
+      }
+      if (job.status === "failed") {
+        throw new Error(job.error || "Live search failed.");
+      }
+    }
+    if (run.cancelled || activeSearch !== run) return;
+    activeRunId = null;
+    renderRecordedBar();
+    renderRunData(finalResult);
+  } catch (err) {
+    if (run.timedOut && activeSearch === run) {
+      const secs = Math.round(COLD_START_TIMEOUT_MS / 1000);
+      showError(`Request timed out after ${secs}s (hosted Render Free tier may still be waking up). Please try again.`);
+      return;
+    }
+    if (run.cancelled || activeSearch !== run || (err && err.name === "AbortError")) return;
+    const msg = (err && err.message) ? String(err.message) : String(err);
+    if (msg.includes("Failed to fetch") || msg.includes("NetworkError")) {
+      showInfo("Could not reach the BYOK backend — showing recorded runs below. Check your Backend API URL and CORS settings, or wait for Render Free tier wake-up.");
+    } else {
+      showError(msg);
+    }
+  } finally {
+    run.apiKey = "";
+    if (run.pollTimer) { clearTimeout(run.pollTimer); run.pollTimer = null; }
+    if (run.requestTimer) { clearTimeout(run.requestTimer); run.requestTimer = null; }
+    if (run.progressTimer) { clearInterval(run.progressTimer); run.progressTimer = null; }
+    if (activeSearch === run) {
+      activeSearch = null;
+      progBox.classList.add("hidden");
+      syncPendingConfirmUi();
+    }
+  }
+}
+
+async function init() {
+  syncModelOptions();
+  const hasLocalToken = Boolean(getLocalCsrfToken());
+  if (hasLocalToken) {
+    applyRuntimeModeUI("local");
+  }
+
+  const params = new URLSearchParams((typeof window !== "undefined" && window.location && window.location.search) || "");
+  const apiParam = (params.get("api") || "").trim();
+  const suggested = normalizeBackendBase(apiParam);
+  const winOrigin = (typeof window !== "undefined" && window.location && window.location.origin)
+    ? String(window.location.origin)
+    : "";
+
+  if (apiParam) {
+    if (suggested && isTrustedFirstPartyOrigin(suggested.origin)) {
+      // Strictly matching first-party origin (or same-origin) is trusted directly without confirmation banner.
+      const effective = (winOrigin && suggested.origin === winOrigin) ? "" : suggested.base;
+      document.getElementById("api-base-input").value = effective;
+      lastBackendOrigin = effective ? suggested.origin : "";
+    } else if (suggested) {
+      // NEVER auto-activate untrusted ?api= origins: require explicit user trust confirmation.
+      pendingSuggestedBackend = suggested;
+      const txtEl = document.getElementById("api-confirm-text");
+      const bannerEl = document.getElementById("api-confirm-banner");
+      if (txtEl && bannerEl) {
+        txtEl.textContent = `This link suggests connecting to backend origin ${suggested.origin}. Never send your API key to an untrusted server — click below only if you trust this backend.`;
+        bannerEl.classList.remove("hidden");
+      }
+      syncPendingConfirmUi();
+    }
+  } else if (!hasLocalToken && isStaticDemoHost()) {
+    // Static GitHub Pages hosts default seamlessly to the trusted first-party Render BYOK backend.
+    document.getElementById("api-base-input").value = FIRST_PARTY_API_BASE;
+    lastBackendOrigin = FIRST_PARTY_ORIGIN;
+  }
+
+  updateColdStartNotice();
+  syncPendingConfirmUi();
+
+  try {
+    const resp = await fetch("./recorded-runs.json");
+    if (resp.ok) {
+      const bundle = await resp.json();
+      recordedRuns = safeArray(bundle && bundle.runs);
+    }
+  } catch (_) {
+    recordedRuns = [];
+  }
+  renderRecordedBar();
+  if (recordedRuns.length) {
+    selectRecordedRun(recordedRuns[0].id);
+  } else {
+    renderRunData(null);
+  }
+
+  await checkBackendHealth(true);
+
+  if (runtimeMode === "local") {
+    try {
+      const st = await (await fetch("/api/status", { redirect: "error", cache: "no-store" })).json();
+      localEnvReady = Boolean(st && st.live_search_ready);
+      if (st && typeof st.provider === "string" && st.provider.trim()) {
+        const srvProv = st.provider.trim().toLowerCase();
+        if (PROVIDER_MODELS[srvProv]) {
+          localServerDefaultProvider = srvProv;
+          const provEl = document.getElementById("provider-select");
+          if (provEl && !userSelectedModel) provEl.value = srvProv;
+        }
+      }
+      if (st && typeof st.model === "string" && st.model.trim()) {
+        localServerDefaultModel = st.model.trim();
+        if (!userSelectedModel) {
+          syncModelOptions(localServerDefaultModel);
+        }
+      }
+      const badge = document.getElementById("backend-status");
+      if (badge) {
+        badge.className = localEnvReady ? "status-indicator ready" : "status-indicator";
+        badge.innerHTML = localEnvReady
+          ? '<span class="status-dot"></span> Live ready'
+          : '<span class="status-dot"></span> Local server (enter key or use fixtures)';
+      }
+    } catch (_) {}
+    try {
+      const latest = await (await fetch("/api/latest-live", { redirect: "error", cache: "no-store" })).json();
+      if (latest && latest.available && latest.data) {
+        activeRunId = null;
+        renderRecordedBar();
+        renderRunData(latest.data);
+      }
+    } catch (_) {}
+  }
+}
+
+init();
+</script>
+</body>
+</html>

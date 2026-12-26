@@ -1,0 +1,20 @@
+{
+  "name": "Hard US/USD gate: EUR storefront must be skipped with zero conversion",
+  "expected_outcome": "skipped",
+  "expected_skip_reason": "non_usd_currency",
+  "url": "https://eu.nordicwear.example/products/wool-beanie",
+  "final_url": "https://eu.nordicwear.example/products/wool-beanie",
+  "http_status": 200,
+  "shopify_js_url": "https://eu.nordicwear.example/products/wool-beanie.js",
+  "html": "<!doctype html><html><head><script>Shopify.currency = {\"active\":\"EUR\",\"rate\":\"0.92\"};</script><script>var meta = {\"product\":{\"id\":9003,\"variants\":[{\"id\":601}]}};</script></head><body><main class=\"shopify-section\"></main></body></html>",
+  "shopify_js": {
+    "id": 9003,
+    "title": "Wool Beanie",
+    "vendor": "Nordicwear",
+    "options": [{"name": "Color", "position": 1, "values": ["Navy"]}],
+    "images": ["https://cdn.shopify.com/s/files/1/0003/beanie.jpg"],
+    "variants": [
+      {"id": 601, "option1": "Navy", "options": ["Navy"], "price": 4500, "available": true}
+    ]
+  }
+}

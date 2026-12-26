@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dalet-product-search"
+version = "2.1.0"
+description = "Live US product search and grounded Alabaster scene-product-v6 assembler"
+requires-python = ">=3.12"
+dependencies = [
+    "beautifulsoup4>=4.12",
+    "httpx>=0.27",
+    "jsonschema[format]==4.25.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+dalet-search = "dalet_search.cli:main"
+
+[tool.setuptools]
+packages = [
+    "dalet_search",
+    "dalet_search.acquisition",
+    "dalet_search.acquisition.parsers",
+    "dalet_search.contract",
+    "dalet_search.discovery",
+    "dalet_search.providers",
+    "dalet_search.web",
+    "dalet_search.web._docs",
+]
+
+[tool.setuptools.package-dir]
+"" = "src"
+"dalet_search.web._docs" = "docs"
+
+[tool.setuptools.package-data]
+"dalet_search.web._docs" = ["index.html", "recorded-runs.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

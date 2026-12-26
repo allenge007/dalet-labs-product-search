@@ -1,0 +1,9 @@
+{
+  "name": "Hard Explicit Stock gate: JSON-LD Offer missing availability must be skipped",
+  "expected_outcome": "skipped",
+  "expected_skip_reason": "missing_explicit_stock",
+  "url": "https://www.plainshop.example/item/ceramic-mug",
+  "final_url": "https://www.plainshop.example/item/ceramic-mug",
+  "http_status": 200,
+  "html": "<!doctype html><html lang=\"en-US\"><head><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Product\",\"name\":\"Ceramic Coffee Mug\",\"sku\":\"MUG-01\",\"offers\":{\"@type\":\"Offer\",\"price\":\"24.00\",\"priceCurrency\":\"USD\"}}</script></head><body><h1>Ceramic Coffee Mug</h1></body></html>"
+}

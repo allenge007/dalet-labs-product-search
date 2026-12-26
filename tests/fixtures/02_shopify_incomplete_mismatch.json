@@ -1,0 +1,51 @@
+{
+  "name": "Anti-self-verification gate: Shopify .js returns 8 in-stock variants while independent .json/HTML lists 10 (2 sold-out missing)",
+  "expected_outcome": "skipped",
+  "expected_skip_reason": "unverified_variant_completeness",
+  "url": "https://www.trailcraft.example/products/alpine-shell-jacket",
+  "final_url": "https://www.trailcraft.example/products/alpine-shell-jacket",
+  "http_status": 200,
+  "shopify_js_url": "https://www.trailcraft.example/products/alpine-shell-jacket.js",
+  "shopify_json_url": "https://www.trailcraft.example/products/alpine-shell-jacket.json",
+  "html": "<!doctype html><html lang=\"en-US\"><head><meta property=\"og:site_name\" content=\"Trailcraft\" /><script>Shopify.country = \"US\"; Shopify.currency = {\"active\":\"USD\"};</script><script>var meta = {\"product\":{\"id\":9002002,\"variants\":[{\"id\":501},{\"id\":502},{\"id\":503},{\"id\":504},{\"id\":505},{\"id\":506},{\"id\":507},{\"id\":508},{\"id\":509},{\"id\":510}]}};</script></head><body><main class=\"shopify-section\"></main></body></html>",
+  "shopify_js": {
+    "id": 9002002,
+    "title": "Alpine Shell Jacket",
+    "vendor": "Trailcraft",
+    "type": "Jacket",
+    "description": "<p>Waterproof 3-layer shell.</p>",
+    "options": [
+      {"name": "Color", "position": 1, "values": ["Slate", "Ochre"]},
+      {"name": "Size", "position": 2, "values": ["XS", "S", "M", "L"]}
+    ],
+    "images": ["https://cdn.shopify.com/s/files/1/0002/shell.jpg"],
+    "variants": [
+      {"id": 501, "option1": "Slate", "option2": "XS", "options": ["Slate", "XS"], "price": 24000, "available": true},
+      {"id": 502, "option1": "Slate", "option2": "S", "options": ["Slate", "S"], "price": 24000, "available": true},
+      {"id": 503, "option1": "Slate", "option2": "M", "options": ["Slate", "M"], "price": 24000, "available": true},
+      {"id": 504, "option1": "Slate", "option2": "L", "options": ["Slate", "L"], "price": 24000, "available": true},
+      {"id": 505, "option1": "Ochre", "option2": "XS", "options": ["Ochre", "XS"], "price": 24000, "available": true},
+      {"id": 506, "option1": "Ochre", "option2": "S", "options": ["Ochre", "S"], "price": 24000, "available": true},
+      {"id": 507, "option1": "Ochre", "option2": "M", "options": ["Ochre", "M"], "price": 24000, "available": true},
+      {"id": 508, "option1": "Ochre", "option2": "L", "options": ["Ochre", "L"], "price": 24000, "available": true}
+    ]
+  },
+  "shopify_json": {
+    "product": {
+      "id": 9002002,
+      "title": "Alpine Shell Jacket",
+      "variants": [
+        {"id": 501, "option1": "Slate", "option2": "XS", "option3": null},
+        {"id": 502, "option1": "Slate", "option2": "S", "option3": null},
+        {"id": 503, "option1": "Slate", "option2": "M", "option3": null},
+        {"id": 504, "option1": "Slate", "option2": "L", "option3": null},
+        {"id": 505, "option1": "Ochre", "option2": "XS", "option3": null},
+        {"id": 506, "option1": "Ochre", "option2": "S", "option3": null},
+        {"id": 507, "option1": "Ochre", "option2": "M", "option3": null},
+        {"id": 508, "option1": "Ochre", "option2": "L", "option3": null},
+        {"id": 509, "option1": "Slate", "option2": "XL", "option3": null},
+        {"id": 510, "option1": "Ochre", "option2": "XL", "option3": null}
+      ]
+    }
+  }
+}

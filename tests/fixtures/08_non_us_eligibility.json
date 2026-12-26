@@ -1,0 +1,20 @@
+{
+  "name": "Independent US eligibility gate: explicit CA storefront with USD currency must be skipped",
+  "expected_outcome": "skipped",
+  "expected_skip_reason": "non_us_eligibility",
+  "url": "https://www.northshop.example/products/maple-beanie",
+  "final_url": "https://www.northshop.example/products/maple-beanie",
+  "http_status": 200,
+  "shopify_js_url": "https://www.northshop.example/products/maple-beanie.js",
+  "html": "<!doctype html><html lang=\"en-CA\"><head><script>Shopify.country = \"CA\"; Shopify.currency = {\"active\":\"USD\"};</script><script>var meta = {\"product\":{\"id\":9008,\"variants\":[{\"id\":801}]}};</script></head><body><main class=\"shopify-section\"></main></body></html>",
+  "shopify_js": {
+    "id": 9008,
+    "title": "Maple Beanie",
+    "vendor": "NorthShop",
+    "options": [{"name": "Color", "position": 1, "values": ["Red"]}],
+    "images": ["https://cdn.shopify.com/s/files/1/0008/beanie.jpg"],
+    "variants": [
+      {"id": 801, "option1": "Red", "options": ["Red"], "price": 3200, "available": true}
+    ]
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "name": "Shopify multi-variant apparel with sold-out preservation and independent .json reconciliation",
+  "expected_outcome": "accepted",
+  "url": "https://www.northridgegoods.example/products/merino-everyday-crewneck",
+  "final_url": "https://www.northridgegoods.example/products/merino-everyday-crewneck",
+  "http_status": 200,
+  "shopify_js_url": "https://www.northridgegoods.example/products/merino-everyday-crewneck.js",
+  "shopify_json_url": "https://www.northridgegoods.example/products/merino-everyday-crewneck.json",
+  "html": "<!doctype html><html lang=\"en-US\"><head><meta property=\"og:site_name\" content=\"Northridge Goods\" /><meta property=\"og:price:currency\" content=\"USD\" /><script>Shopify.shop = 'northridgegoods.myshopify.com'; Shopify.currency = {\"active\":\"USD\",\"rate\":\"1.0\"};</script><script>var meta = {\"product\":{\"id\":9001001,\"variants\":[{\"id\":401001},{\"id\":401002},{\"id\":401003},{\"id\":401004},{\"id\":401005},{\"id\":401006}]}};</script><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Product\",\"name\":\"Merino Everyday Crewneck\",\"aggregateRating\":{\"@type\":\"AggregateRating\",\"ratingValue\":\"4.7\",\"bestRating\":\"5\",\"reviewCount\":\"142\"}}</script></head><body><main class=\"shopify-section\"><h1>Merino Everyday Crewneck</h1></main></body></html>",
+  "shopify_js": {
+    "id": 9001001,
+    "title": "Merino Everyday Crewneck",
+    "handle": "merino-everyday-crewneck",
+    "vendor": "Northridge",
+    "type": "Sweater",
+    "description": "<p>Knitted from soft 100% merino wool for breathable three-season warmth. Regular fit, true to size.</p><ul><li>100% merino wool fine-gauge knit</li><li>Back length: 28 in</li><li>Machine wash cold, lay flat to dry</li></ul>",
+    "options": [
+      {"name": "Color", "position": 1, "values": ["Charcoal", "Forest"]},
+      {"name": "Size", "position": 2, "values": ["S", "M", "L"]}
+    ],
+    "images": [
+      "//cdn.shopify.com/s/files/1/0001/shared-hero.jpg",
+      "//cdn.shopify.com/s/files/1/0001/charcoal.jpg",
+      "//cdn.shopify.com/s/files/1/0001/forest.jpg"
+    ],
+    "variants": [
+      {
+        "id": 401001,
+        "option1": "Charcoal",
+        "option2": "S",
+        "options": ["Charcoal", "S"],
+        "price": 12800,
+        "compare_at_price": 14800,
+        "available": true,
+        "sku": "NR-MC-CHR-S",
+        "barcode": "019000100001",
+        "weight": 340,
+        "featured_image": {"id": 8001, "src": "https://cdn.shopify.com/s/files/1/0001/charcoal.jpg", "alt": "Charcoal Crewneck"}
+      },
+      {
+        "id": 401002,
+        "option1": "Charcoal",
+        "option2": "M",
+        "options": ["Charcoal", "M"],
+        "price": 12800,
+        "compare_at_price": 14800,
+        "available": false,
+        "sku": "NR-MC-CHR-M",
+        "barcode": "019000100002",
+        "weight": 360,
+        "featured_image": {"id": 8001, "src": "https://cdn.shopify.com/s/files/1/0001/charcoal.jpg", "alt": "Charcoal Crewneck"}
+      },
+      {
+        "id": 401003,
+        "option1": "Charcoal",
+        "option2": "L",
+        "options": ["Charcoal", "L"],
+        "price": 12800,
+        "compare_at_price": 14800,
+        "available": true,
+        "sku": "NR-MC-CHR-L",
+        "barcode": "019000100003",
+        "weight": 380,
+        "featured_image": {"id": 8001, "src": "https://cdn.shopify.com/s/files/1/0001/charcoal.jpg", "alt": "Charcoal Crewneck"}
+      },
+      {
+        "id": 401004,
+        "option1": "Forest",
+        "option2": "S",
+        "options": ["Forest", "S"],
+        "price": 12800,
+        "compare_at_price": null,
+        "available": true,
+        "sku": "NR-MC-FOR-S",
+        "barcode": "019000100004",
+        "weight": 340,
+        "featured_image": {"id": 8002, "src": "https://cdn.shopify.com/s/files/1/0001/forest.jpg", "alt": "Forest Crewneck"}
+      },
+      {
+        "id": 401005,
+        "option1": "Forest",
+        "option2": "M",
+        "options": ["Forest", "M"],
+        "price": 12800,
+        "compare_at_price": null,
+        "available": true,
+        "sku": "NR-MC-FOR-M",
+        "barcode": "019000100005",
+        "weight": 360,
+        "featured_image": {"id": 8002, "src": "https://cdn.shopify.com/s/files/1/0001/forest.jpg", "alt": "Forest Crewneck"}
+      },
+      {
+        "id": 401006,
+        "option1": "Forest",
+        "option2": "L",
+        "options": ["Forest", "L"],
+        "price": 12800,
+        "compare_at_price": null,
+        "available": false,
+        "sku": "NR-MC-FOR-L",
+        "barcode": "019000100006",
+        "weight": 380,
+        "featured_image": {"id": 8002, "src": "https://cdn.shopify.com/s/files/1/0001/forest.jpg", "alt": "Forest Crewneck"}
+      }
+    ]
+  },
+  "shopify_json": {
+    "product": {
+      "id": 9001001,
+      "title": "Merino Everyday Crewneck",
+      "vendor": "Northridge",
+      "product_type": "Sweater",
+      "images": [
+        {"id": 8000, "src": "https://cdn.shopify.com/s/files/1/0001/shared-hero.jpg", "alt": "Crewneck Flat Lay", "width": 1200, "height": 1500},
+        {"id": 8001, "src": "https://cdn.shopify.com/s/files/1/0001/charcoal.jpg", "alt": "Charcoal Crewneck", "width": 1200, "height": 1500},
+        {"id": 8002, "src": "https://cdn.shopify.com/s/files/1/0001/forest.jpg", "alt": "Forest Crewneck", "width": 1200, "height": 1500}
+      ],
+      "variants": [
+        {"id": 401001, "option1": "Charcoal", "option2": "S", "option3": null, "sku": "NR-MC-CHR-S", "image_id": 8001},
+        {"id": 401002, "option1": "Charcoal", "option2": "M", "option3": null, "sku": "NR-MC-CHR-M", "image_id": 8001},
+        {"id": 401003, "option1": "Charcoal", "option2": "L", "option3": null, "sku": "NR-MC-CHR-L", "image_id": 8001},
+        {"id": 401004, "option1": "Forest", "option2": "S", "option3": null, "sku": "NR-MC-FOR-S", "image_id": 8002},
+        {"id": 401005, "option1": "Forest", "option2": "M", "option3": null, "sku": "NR-MC-FOR-M", "image_id": 8002},
+        {"id": 401006, "option1": "Forest", "option2": "L", "option3": null, "sku": "NR-MC-FOR-L", "image_id": 8002}
+      ]
+    }
+  }
+}

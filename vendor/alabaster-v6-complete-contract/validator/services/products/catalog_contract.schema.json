@@ -1,0 +1,1456 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Scene product ingestion contract — one product and all its real variants",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "scene-product-v4",
+      "description": "Version of this delivery format, independent of Alabaster endpoint releases."
+    },
+    "item_code": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Globally unique stable Alabaster PRODUCT identity, unchanged by color/size selection, URL/title changes or API releases. Existing item_code values must be preserved; never recycle IDs."
+    },
+    "retailer_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable retailer identifier."
+    },
+    "retailer_product_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "description": "Original retailer product ID, copied unchanged when exposed. First-class reconciliation field, never buried in generic attributes."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Product title."
+    },
+    "brand": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "description": "Brand name; null if unknown."
+    },
+    "retailer_name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Retailer display name."
+    },
+    "product_url": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Source URL for the requested/shown product.",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "country": {
+      "type": "string",
+      "minLength": 1,
+      "description": "ISO country of the requested retailer catalog/price observation, not the shopper delivery destination.",
+      "pattern": "^[A-Z]{2}$"
+    },
+    "currency": {
+      "type": "string",
+      "minLength": 1,
+      "description": "ISO currency of every variant price. Scene currently requests USD catalog prices; delivery address is independent.",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "price_basis": {
+      "enum": [
+        "excludes_tax_shipping",
+        "includes_tax_excludes_shipping",
+        "includes_tax_shipping",
+        "unknown"
+      ],
+      "description": "Meaning of the returned price."
+    },
+    "category": {
+      "enum": [
+        "clothing",
+        "denim",
+        "shoes",
+        "bags",
+        "jewelry",
+        "accessories",
+        "home",
+        "beauty",
+        "other",
+        null
+      ],
+      "description": "Canonical primary category; denim only for jeans/denim trousers, not denim jackets."
+    },
+    "product_type": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "description": "Retailer-stated specific type (e.g. ring, bra, jacket), preserved for catalog classification and displayed as a product fact; category is the separate normalized UI category. Null if not exposed; never infer from title."
+    },
+    "audience": {
+      "enum": [
+        "women",
+        "men",
+        "unisex",
+        null
+      ],
+      "description": "Source-confirmed intended sizing audience; null if unknown."
+    },
+    "age_group": {
+      "enum": [
+        "adult",
+        "teen",
+        "child",
+        "toddler",
+        "infant",
+        null
+      ],
+      "description": "Source age group; null if unknown."
+    },
+    "default_variant_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "description": "Retailer default variant ID, or null if none is supplied; must reference a returned variant. This is not a shopper size selection."
+    },
+    "options": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/option",
+        "description": "Purchase axis."
+      },
+      "description": "Ordered axes. [] only for a confirmed optionless product, or when explicitly marked incomplete."
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/variant",
+        "description": "Actual variant."
+      },
+      "description": "Actual variants of this item_code, including out-of-stock variants; never synthetic combinations."
+    },
+    "variant_count_total": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "Independent retailer-reported total, if exposed; null otherwise. Do not calculate len(variants) and call it independent evidence.",
+      "minimum": 0
+    },
+    "images": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/image",
+        "description": "Image asset."
+      },
+      "description": "Unique source image records, ordered as on the product page; variant/model image IDs reference these assets."
+    },
+    "description_blocks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/content_block"
+      },
+      "description": "Ordered product copy using headings, paragraphs and lists. Include feature bullets here once; omit separate repetitions of facts already supplied in composition, care or measurements."
+    },
+    "attributes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/attribute"
+      },
+      "description": "Additional read-only facts. Do not duplicate structured measurements/composition or actual option choices here."
+    },
+    "composition": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/composition",
+        "description": "Material component."
+      },
+      "description": "Source material composition."
+    },
+    "care_instructions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/scoped_text"
+      },
+      "description": "Source care instructions, in order."
+    },
+    "fit_notes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/scoped_text"
+      },
+      "description": "Descriptive fit information such as relaxed fit; not numeric dimensions."
+    },
+    "measurements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/measurement",
+        "description": "Numeric measurement."
+      },
+      "description": "Physical body/garment/object measurements, scoped to applicable variants."
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/model",
+        "description": "Model information."
+      },
+      "description": "Source model height and worn-size information."
+    },
+    "size_guides": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/size_guide",
+        "description": "Applicable guide."
+      },
+      "description": "Applicable source charts; never invent missing conversions."
+    },
+    "rating": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/rating"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Source aggregate rating or null; supports the current rating UI."
+    },
+    "shipping_text": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "description": "Source shipping summary with conditions for the root country; null if unavailable. No universal free-shipping inference."
+    },
+    "delivery_policy": {
+      "$ref": "#/$defs/policy",
+      "description": "Retailer delivery policy, with nullable fields if unknown."
+    },
+    "returns_policy": {
+      "$ref": "#/$defs/policy",
+      "description": "Retailer returns policy, with nullable fields if unknown."
+    },
+    "promotions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/promotion",
+        "description": "Promotion."
+      },
+      "description": "Source promotions applicable to this product and market."
+    },
+    "sibling_item_codes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Sibling item code."
+      },
+      "description": "Verified equivalent color/material listings with DIFFERENT product item_codes, each delivered as its own record. Never merge their variants into this product. [] with partial sibling completeness means unknown. Not unrelated recommendations.",
+      "uniqueItems": true
+    },
+    "item_status": {
+      "enum": [
+        "active",
+        "discontinued",
+        "unknown"
+      ],
+      "description": "Source-confirmed lifecycle status. A transient retrieval error is unknown, not discontinued. Stock is separate."
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$",
+      "description": "UTC source observation time for the product facts, not the HTTP response or import time. Preserve older price/stock times on each variant."
+    },
+    "completeness": {
+      "type": "object",
+      "properties": {
+        "siblings": {
+          "enum": [
+            "complete",
+            "partial",
+            "unavailable",
+            "not_applicable"
+          ],
+          "description": "Completeness of siblings for this item_code and market."
+        },
+        "variants": {
+          "enum": [
+            "complete",
+            "partial",
+            "unavailable",
+            "not_applicable"
+          ],
+          "description": "Completeness of variants for this item_code and market."
+        },
+        "images": {
+          "enum": [
+            "complete",
+            "partial",
+            "unavailable",
+            "not_applicable"
+          ],
+          "description": "Completeness of images for this item_code and market."
+        },
+        "details": {
+          "enum": [
+            "complete",
+            "partial",
+            "unavailable",
+            "not_applicable"
+          ],
+          "description": "Completeness of product copy, attributes, composition, care and rating for this item and market."
+        },
+        "sizing": {
+          "enum": [
+            "complete",
+            "partial",
+            "unavailable",
+            "not_applicable"
+          ],
+          "description": "Completeness of sizing for this item_code and market."
+        },
+        "size_guides": {
+          "enum": [
+            "complete",
+            "partial",
+            "unavailable",
+            "not_applicable"
+          ],
+          "description": "Completeness of size_guides for this item_code and market."
+        },
+        "policies": {
+          "enum": [
+            "complete",
+            "partial",
+            "unavailable",
+            "not_applicable"
+          ],
+          "description": "Completeness of policies for this item_code and market. Includes shipping_text, delivery_policy and returns_policy."
+        },
+        "promotions": {
+          "enum": [
+            "complete",
+            "partial",
+            "unavailable",
+            "not_applicable"
+          ],
+          "description": "Completeness of promotions for this item_code and market."
+        }
+      },
+      "required": [
+        "siblings",
+        "variants",
+        "images",
+        "details",
+        "sizing",
+        "size_guides",
+        "policies",
+        "promotions"
+      ],
+      "additionalProperties": false,
+      "description": "Per-section completeness for this item. Variants and sibling discovery are independent. complete means all source data for that section/item/market is returned; missing source facts have issues. No page subset or selected-size subset is complete."
+    },
+    "field_issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/field_issue",
+        "description": "Diagnostic."
+      },
+      "description": "Required explanations for incomplete sections/unknown facts; no filler strings."
+    },
+    "provenance": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/provenance",
+        "description": "Field source."
+      },
+      "description": "Source/method/time for facts; parent paths may cover whole sections."
+    }
+  },
+  "required": [
+    "schema_version",
+    "item_code",
+    "retailer_id",
+    "retailer_product_id",
+    "title",
+    "brand",
+    "retailer_name",
+    "product_url",
+    "country",
+    "currency",
+    "price_basis",
+    "category",
+    "product_type",
+    "audience",
+    "age_group",
+    "default_variant_id",
+    "options",
+    "variants",
+    "variant_count_total",
+    "images",
+    "description_blocks",
+    "attributes",
+    "composition",
+    "care_instructions",
+    "fit_notes",
+    "measurements",
+    "models",
+    "size_guides",
+    "rating",
+    "shipping_text",
+    "delivery_policy",
+    "returns_policy",
+    "promotions",
+    "sibling_item_codes",
+    "item_status",
+    "observed_at",
+    "completeness",
+    "field_issues",
+    "provenance"
+  ],
+  "additionalProperties": false,
+  "description": "One record is one stable Alabaster item_code at one retailer in the requested catalog market. It maps to one core.alabaster_products row. Variants belong to that item, not to a node or image. Identity, completeness and reference rules are enforced by validate_contract.py in addition to JSON Schema.",
+  "$defs": {
+    "option_value": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact retailer value used by variants[].options and checkout; do not rewrite."
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Documented readable expansion only when different from value; otherwise null and use the raw value."
+        },
+        "size_system": {
+          "enum": [
+            "US",
+            "UK",
+            "EU",
+            "FR",
+            "IT",
+            "JP",
+            "AU",
+            "BR",
+            "KR",
+            "ALPHA",
+            "ONE_SIZE",
+            "WAIST_IN",
+            "CM",
+            "MM",
+            "BRAND_SPECIFIC",
+            "OTHER",
+            null
+          ],
+          "description": "Confirmed system; ONE_SIZE encodes confirmed one-size. Null for unknown/non-size. No second one_size flag. OTHER requires size_system_raw."
+        },
+        "size_system_raw": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Original system wording only when different from the canonical system; otherwise null. Mandatory when size_system is OTHER."
+        }
+      },
+      "required": [
+        "value",
+        "label",
+        "size_system",
+        "size_system_raw"
+      ],
+      "additionalProperties": false,
+      "description": "One actual purchase-option value."
+    },
+    "option": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact retailer option key, unique within product, used verbatim in variants[].options. Stable variant IDs preserve identity if this display key later changes."
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Source display label only when different from name; otherwise null and Scene uses name/kind."
+        },
+        "kind": {
+          "enum": [
+            "color",
+            "size",
+            "material",
+            "metal",
+            "finish",
+            "pattern",
+            "length",
+            "width",
+            "waist",
+            "inseam",
+            "cup",
+            "band",
+            "configuration",
+            "other"
+          ],
+          "description": "Explicit semantic role. Scene uses this, not spelling/title heuristics, to choose the control. Preserve the raw name for purchase."
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/option_value",
+            "description": "Allowed purchase value."
+          },
+          "description": "All known actual values, in retailer display order.",
+          "minItems": 1
+        },
+        "customer_option": {
+          "type": "boolean",
+          "description": "True if the retailer presents this as a shopper option, including singleton color/size/length; false only for an internal fixed checkout field. False requires exactly one value. Not a stock flag."
+        }
+      },
+      "required": [
+        "name",
+        "label",
+        "kind",
+        "values",
+        "customer_option"
+      ],
+      "additionalProperties": false,
+      "description": "An actual checkout option. Keep singleton options; do not turn descriptive attributes into options.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "customer_option": {
+                "const": false
+              }
+            },
+            "required": [
+              "customer_option"
+            ]
+          },
+          "then": {
+            "properties": {
+              "values": {
+                "maxItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "variant": {
+      "type": "object",
+      "properties": {
+        "variant_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable ID of this exact retailer purchase combination, never shared by two combinations or copied from the default. For Shopify use the full original ProductVariant GID. Alabaster must accept the returned ID with item_code in its lookup/quote interface, performing any internal alias translation itself. Where no source ID exists Alabaster issues a stable opaque ID; Scene never synthesizes one."
+        },
+        "product_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "format": "uri",
+          "pattern": "^https://",
+          "description": "Direct variant URL only when it differs from the item product_url; otherwise null and inherit the root URL."
+        },
+        "options": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Exact raw option value."
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "description": "Complete selection: exact option name → exact raw value; {} for a product with no options."
+        },
+        "price_minor": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Price in ISO currency minor units, in the root currency; null if unknown.",
+          "minimum": 0
+        },
+        "compare_at_price_minor": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Retailer comparison price in the same units; null when absent or unknown, with an issue if unknown.",
+          "minimum": 0
+        },
+        "price_observed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "When this price was actually observed, not the time it was served.",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "availability": {
+          "enum": [
+            "in_stock",
+            "out_of_stock",
+            "preorder",
+            "backorder",
+            "unknown"
+          ],
+          "description": "Inventory fact for this exact combination. Does not prescribe UI or guarantee checkout capability."
+        },
+        "availability_observed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Source observation time for known stock; null for unknown stock.",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "image_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "ID in images[]."
+          },
+          "description": "Ordered images verified for this exact combination; first is the hero.",
+          "uniqueItems": true
+        },
+        "image_mapping_status": {
+          "enum": [
+            "complete",
+            "partial",
+            "unknown"
+          ],
+          "description": "Completeness of the variant-to-image association, separate from inventory."
+        }
+      },
+      "required": [
+        "variant_id",
+        "product_url",
+        "options",
+        "price_minor",
+        "compare_at_price_minor",
+        "price_observed_at",
+        "availability",
+        "availability_observed_at",
+        "image_ids",
+        "image_mapping_status"
+      ],
+      "additionalProperties": false,
+      "description": "One real variant under the root item_code; variant_id is unique within that item."
+    },
+    "image": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unique image ID within this product snapshot."
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Retrievable image URL; preserve original image quality.",
+          "format": "uri",
+          "pattern": "^https://"
+        }
+      },
+      "required": [
+        "id",
+        "url"
+      ],
+      "additionalProperties": false,
+      "description": "Image asset. Ownership is specified by variants[].image_ids, never inferred from array order."
+    },
+    "composition": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source material name."
+        },
+        "percentage": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Source percentage; null if no percentage is given.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "part": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Applicable part such as shell or lining; null when not specified."
+        },
+        "applies_to_options": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Exact raw option value."
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "description": "Exact option-name/value subset this fact applies to; {} explicitly means every variant of this item."
+        }
+      },
+      "required": [
+        "material",
+        "percentage",
+        "part",
+        "applies_to_options"
+      ],
+      "additionalProperties": false,
+      "description": "Composition component. This is descriptive content, not a checkout option."
+    },
+    "measurement": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Readable dimension label."
+        },
+        "subject": {
+          "enum": [
+            "body",
+            "garment",
+            "object"
+          ],
+          "description": "What was measured."
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Exact numeric measurement; null when supplied as a range."
+        },
+        "min": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Lower range bound; null for an exact value."
+        },
+        "max": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Upper range bound; null for an exact value."
+        },
+        "unit": {
+          "enum": [
+            "mm",
+            "cm",
+            "m",
+            "in",
+            "ft",
+            "g",
+            "kg",
+            "oz",
+            "lb",
+            "ml",
+            "l"
+          ],
+          "description": "Explicit physical unit."
+        },
+        "method": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Source method such as laid flat or shoulder to hem; null if unknown."
+        },
+        "applies_to_options": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Exact raw option value."
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "description": "Options this measurement describes. {} explicitly means all variants."
+        }
+      },
+      "required": [
+        "label",
+        "subject",
+        "value",
+        "min",
+        "max",
+        "unit",
+        "method",
+        "applies_to_options"
+      ],
+      "additionalProperties": false,
+      "description": "One physical measurement. Long sleeves and regular fit belong in descriptive fields."
+    },
+    "model": {
+      "type": "object",
+      "properties": {
+        "height_cm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Source-confirmed model height converted to centimetres; null if unavailable.",
+          "minimum": 1
+        },
+        "worn_options": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Exact raw option value."
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "description": "Known exact size/color selections worn by the model; partial selection allowed."
+        },
+        "image_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Image ID."
+          },
+          "description": "Photos of this model; [] when association is not supplied."
+        }
+      },
+      "required": [
+        "height_cm",
+        "worn_options",
+        "image_ids"
+      ],
+      "additionalProperties": false,
+      "description": "Published model sizing information."
+    },
+    "chart_column": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source column label."
+        },
+        "kind": {
+          "enum": [
+            "size",
+            "measurement"
+          ],
+          "description": "Meaning of cells in this column."
+        },
+        "size_system": {
+          "enum": [
+            "US",
+            "UK",
+            "EU",
+            "FR",
+            "IT",
+            "JP",
+            "AU",
+            "BR",
+            "KR",
+            "ALPHA",
+            "ONE_SIZE",
+            "WAIST_IN",
+            "CM",
+            "MM",
+            "BRAND_SPECIFIC",
+            "OTHER",
+            null
+          ],
+          "description": "System for a size column; null for a measurement or unknown system."
+        },
+        "unit": {
+          "enum": [
+            "mm",
+            "cm",
+            "m",
+            "in",
+            "ft",
+            "g",
+            "kg",
+            "oz",
+            "lb",
+            "ml",
+            "l",
+            null
+          ],
+          "description": "Unit for measurement columns; null for size columns."
+        }
+      },
+      "required": [
+        "label",
+        "kind",
+        "size_system",
+        "unit"
+      ],
+      "additionalProperties": false,
+      "description": "A labeled size-chart column."
+    },
+    "chart_row": {
+      "type": "object",
+      "properties": {
+        "cells": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": "Values in exactly the same order/count as columns; retain ranges and null cells."
+        },
+        "option_values": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Exact raw option value."
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "description": "Exact native size choice represented by this row, when known; {} if unmapped."
+        }
+      },
+      "required": [
+        "cells",
+        "option_values"
+      ],
+      "additionalProperties": false,
+      "description": "One source chart row; do not fabricate equivalences."
+    },
+    "size_guide": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable chart ID."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source chart title."
+        },
+        "kind": {
+          "enum": [
+            "conversion",
+            "body_measurements",
+            "garment_measurements",
+            "object_measurements"
+          ],
+          "description": "Chart meaning."
+        },
+        "source_url": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Original chart/page source.",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "applies_to_options": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Exact raw option value."
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "description": "Applicable variant subset; {} means the entire product."
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/chart_column",
+            "description": "Chart column."
+          },
+          "description": "Ordered columns; [] for image-only charts."
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/chart_row",
+            "description": "Chart row."
+          },
+          "description": "Source rows; [] for image-only charts."
+        },
+        "image_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Original chart image when available, especially when reliable table extraction is unavailable.",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Source note."
+          },
+          "description": "Source notes and measurement instructions."
+        },
+        "observed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "When this chart was observed at the source.",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "kind",
+        "source_url",
+        "applies_to_options",
+        "columns",
+        "rows",
+        "image_url",
+        "notes",
+        "observed_at"
+      ],
+      "additionalProperties": false,
+      "description": "One applicable size chart, as a table OR an image; do not send duplicate representations."
+    },
+    "policy": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Retailer policy URL.",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "observed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Source observation time.",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "content_blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/content_block"
+          },
+          "description": "Retailer policy terms relevant to this product and market, if obtained, using the same content blocks; source-faithful factual summaries are allowed. Do not repeat shipping_text here. The policy URL links to the full source."
+        }
+      },
+      "required": [
+        "url",
+        "observed_at",
+        "content_blocks"
+      ],
+      "additionalProperties": false,
+      "description": "Retailer policy for the declared market. Scene decides whether to display it; it does not replace Scene policy automatically."
+    },
+    "promotion": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable promotion ID."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source-backed promotion copy."
+        },
+        "code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Code, if required."
+        },
+        "terms": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source conditions."
+        },
+        "source_url": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Promotion source.",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "starts_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Start time when known.",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "ends_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "End time when known.",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "applies_to_options": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Exact raw option value."
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "description": "Applicable variants in the root market; {} means all variants."
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "code",
+        "terms",
+        "source_url",
+        "starts_at",
+        "ends_at",
+        "applies_to_options"
+      ],
+      "additionalProperties": false,
+      "description": "A source promotion; [] at the root means none only when completeness.promotions is complete."
+    },
+    "field_issue": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "RFC 6901 JSON Pointer to the affected field or collection.",
+          "pattern": "^/"
+        },
+        "reason": {
+          "enum": [
+            "not_exposed_by_retailer",
+            "not_fetched",
+            "fetch_failed",
+            "blocked",
+            "parse_failed",
+            "ambiguous",
+            "conflicting_sources",
+            "truncated"
+          ],
+          "description": "Why a value is unknown/incomplete."
+        },
+        "source_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Source, if available.",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "detail": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Optional diagnostic detail; not customer-facing."
+        }
+      },
+      "required": [
+        "path",
+        "reason",
+        "source_url",
+        "detail"
+      ],
+      "additionalProperties": false,
+      "description": "Missing-data diagnostic. A parent path may explain its unknown descendants."
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "RFC 6901 JSON Pointer; a parent path covers descendants unless a narrower record overrides it.",
+          "pattern": "^/"
+        },
+        "source_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Source URL, or null for a non-URL feed source.",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "source_reference": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Feed record/reference when no source URL exists."
+        },
+        "method": {
+          "enum": [
+            "structured_retailer_data",
+            "parsed_retailer_page",
+            "model_extracted",
+            "inferred"
+          ],
+          "description": "How this field was obtained; inferred is never treated as retailer-confirmed."
+        },
+        "observed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "When the source value was observed.",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "path",
+        "source_url",
+        "source_reference",
+        "method",
+        "observed_at"
+      ],
+      "additionalProperties": false,
+      "description": "Field provenance. Preserve source evidence separately from display labels."
+    },
+    "attribute": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "color",
+            "material",
+            "finish",
+            "pattern",
+            "specification",
+            "identifier"
+          ],
+          "description": "Semantic role. Other product facts use specification; SKU/barcode use identifier."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source label such as Color, Closure, Sleeve length or SKU."
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source value. No placeholder text or invented expansion."
+        },
+        "applies_to_options": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Exact raw option value."
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "description": "Exact option-name/value subset this fact applies to; {} explicitly means every variant of this item."
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "value",
+        "applies_to_options"
+      ],
+      "additionalProperties": false,
+      "description": "A read-only product fact, including a fixed color that is not a checkout choice."
+    },
+    "rating": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Source aggregate rating on scale_max."
+        },
+        "scale_max": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Source rating maximum, e.g. 5."
+        },
+        "review_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Number of reviews; null if not supplied, 0 only if confirmed zero."
+        },
+        "source_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri",
+          "pattern": "^https://",
+          "description": "Source page if available."
+        }
+      },
+      "required": [
+        "value",
+        "scale_max",
+        "review_count",
+        "source_url"
+      ],
+      "additionalProperties": false,
+      "description": "Existing product-page rating summary. No individual reviews or personal information requested."
+    },
+    "content_block": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "enum": [
+                "heading",
+                "paragraph"
+              ]
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Source text; inline Markdown emphasis and links allowed, no HTML/CSS."
+            }
+          },
+          "required": [
+            "type",
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "enum": [
+                "bullets",
+                "numbered"
+              ]
+            },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "type",
+            "items"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "scoped_text": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "applies_to_options": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Exact raw option value."
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "description": "Exact option-name/value subset this fact applies to; {} explicitly means every variant of this item."
+        }
+      },
+      "required": [
+        "text",
+        "applies_to_options"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
